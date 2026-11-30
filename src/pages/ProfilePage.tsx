@@ -231,7 +231,7 @@ function ClearHistory() {
       </button>
       {asking && (
         <Dialog title="Clear your listening history?" onClose={() => setAsking(false)}>
-          <p className="text-neutral-300">Every play is forgotten: Recently played and Most played start again. Favourites and playlists stay.</p>
+          <p className="text-neutral-300">Every play is forgotten: Recently played and Most played start again. Favorites and playlists stay.</p>
           <FormError message={error} />
           <div className="mt-5 flex justify-end gap-2">
             <button type="button" onClick={() => setAsking(false)} className={SECONDARY_BUTTON}>

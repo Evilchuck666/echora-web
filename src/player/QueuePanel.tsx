@@ -59,7 +59,7 @@ export function QueuePanel({ onClose, docked }: { onClose: () => void; docked?: 
     onDragStart: ({ active }) => `Picked up ${title(active.id)}.`,
     onDragOver: ({ active, over }) => (over ? `${title(active.id)} is at ${position(over.id)}.` : `${title(active.id)} is outside the queue.`),
     onDragEnd: ({ active, over }) => (over ? `${title(active.id)} dropped at ${position(over.id)}.` : `${title(active.id)} put back.`),
-    onDragCancel: ({ active }) => `Moving ${title(active.id)} cancelled.`,
+    onDragCancel: ({ active }) => `Moving ${title(active.id)} canceled.`,
   }
 
   function onDragEnd({ active, over }: DragEndEvent) {

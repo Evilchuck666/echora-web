@@ -46,7 +46,7 @@ function slim(track: PlayerTrack): PlayerTrack {
     format: track.format,
     hasLyrics: track.hasLyrics,
     replayGain: track.replayGain,
-    favourite: track.favourite,
+    favorite: track.favorite,
     artist: track.artist && { id: track.artist.id, name: track.artist.name },
     album: track.album && { id: track.album.id, title: track.album.title, coverUrl: track.album.coverUrl },
   }
@@ -71,6 +71,18 @@ export function writeSavedQueue({ queue, unshuffled, index, origin, currentTime 
   }
 }
 
+/**
+ * Queues saved before the app and the API moved to American spelling (2026-11-30) say `favourite`: read it as
+ * `favorite`, so the heart of a restored track stays filled.
+ */
+function withAmericanSpelling(track: PlayerTrack & { favourite?: boolean }): PlayerTrack {
+  if (track.favourite === undefined) {
+    return track
+  }
+  const { favourite, ...rest } = track
+  return { ...rest, favorite: track.favorite ?? favourite }
+}
+
 /** The queue saved by an earlier visit, if there is a usable one. */
 export function readSavedQueue(): SavedQueue | undefined {
   let stored: Partial<Stored>
@@ -84,7 +96,7 @@ export function readSavedQueue(): SavedQueue | undefined {
     return undefined
   }
   return {
-    tracks,
+    tracks: tracks.map(withAmericanSpelling),
     unshuffledOrder: Array.isArray(unshuffledOrder) ? unshuffledOrder.filter((i) => Number.isInteger(i) && i >= 0 && i < tracks.length) : [],
     index,
     origin: typeof origin === 'string' ? origin : null,

@@ -6,7 +6,7 @@ import { AlbumPage } from '../pages/AlbumPage'
 import { AlbumsPage } from '../pages/AlbumsPage'
 import { ArtistPage } from '../pages/ArtistPage'
 import { ArtistsPage } from '../pages/ArtistsPage'
-import { FavouritesPage, FavouritesRedirect } from '../pages/FavouritesPage'
+import { FavoritesPage, FavoritesRedirect } from '../pages/FavoritesPage'
 import { LoginPage } from '../pages/LoginPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { PlaylistPage } from '../pages/PlaylistPage'
@@ -66,10 +66,15 @@ export const router = createBrowserRouter([
           { path: '/albums/:id', element: <AlbumPage /> },
           { path: '/tracks', element: <TracksPage /> },
           { path: '/search', element: <SearchPage /> },
-          { path: '/favourites', element: <FavouritesRedirect /> },
-          { path: '/favourites/artists', element: <FavouritesPage kind="artist" /> },
-          { path: '/favourites/albums', element: <FavouritesPage kind="album" /> },
-          { path: '/favourites/tracks', element: <FavouritesPage kind="track" /> },
+          { path: '/favorites', element: <FavoritesRedirect /> },
+          { path: '/favorites/artists', element: <FavoritesPage kind="artist" /> },
+          { path: '/favorites/albums', element: <FavoritesPage kind="album" /> },
+          { path: '/favorites/tracks', element: <FavoritesPage kind="track" /> },
+          // Links and bookmarks from before the move to American spelling (2026-11-30).
+          { path: '/favourites', element: <Navigate to="/favorites" replace /> },
+          { path: '/favourites/artists', element: <Navigate to="/favorites/artists" replace /> },
+          { path: '/favourites/albums', element: <Navigate to="/favorites/albums" replace /> },
+          { path: '/favourites/tracks', element: <Navigate to="/favorites/tracks" replace /> },
           { path: '/history', element: <Navigate to="/history/recent" replace /> },
           { path: '/history/recent', lazy: recentlyPlayed },
           { path: '/history/top', lazy: mostPlayed },

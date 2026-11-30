@@ -9,7 +9,7 @@ const track = (id: string): PlayerTrack => ({
   streamUrl: `https://localhost/api/tracks/${id}/stream?_hash=x`,
   opusStreamUrl: `https://localhost/api/tracks/${id}/stream/opus?_hash=x`,
   hasLyrics: true,
-  favourite: false,
+  favorite: false,
   artist: { id: 'artist', name: 'Band' },
   album: { id: 'album', title: 'Record', coverUrl: 'https://localhost/api/albums/album/cover?_hash=x' },
 })
@@ -63,6 +63,17 @@ describe('the saved queue', () => {
 
     expect(saved.tracks.at(-1)?.id).toBe('1500')
     expect(saved.tracks[saved.index].id).toBe('1491')
+  })
+
+  it('reads the favourite of queues saved before the move to American spelling as favorite', () => {
+    const old = { id: '1', title: 'Song 1', durationMs: 180_000, hasLyrics: false, favourite: true }
+    localStorage.setItem('echora.queue', JSON.stringify({ version: 1, tracks: [old, { ...old, id: '2', favorite: false }], index: 0 }))
+
+    const [first, second] = readSavedQueue()!.tracks
+
+    expect(first).toMatchObject({ id: '1', favorite: true })
+    expect(first).not.toHaveProperty('favourite')
+    expect(second).toMatchObject({ id: '2', favorite: false })
   })
 
   it('ignores what it can not use', () => {

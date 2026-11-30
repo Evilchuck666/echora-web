@@ -4,7 +4,7 @@ import { usePlayer, type PlayerState, type PlayerTrack } from './store'
 
 // With the data saver on, the player plays FLAC tracks as Opus, which the API converts on the first request for a
 // track (a few seconds, with a spinner meanwhile). This module tells the API which tracks of the queue come next
-// (POST /api/transcodes), so it converts them in the background and they start at once. An optimisation: nothing
+// (POST /api/transcodes), so it converts them in the background and they start at once. An optimization: nothing
 // waits for it, and a failure changes nothing (the track is then converted when it plays, as before).
 
 const DEVICE_KEY = 'echora.deviceId'
@@ -79,7 +79,7 @@ export function tracksToPrepare({ queue, index, repeat, quality }: PlayerState):
   return ids
 }
 
-/** What was sent last ("[]" once a list was cancelled); undefined before the first request. */
+/** What was sent last ("[]" once a list was canceled); undefined before the first request. */
 let lastSent: string | undefined
 let timer: ReturnType<typeof setTimeout> | undefined
 

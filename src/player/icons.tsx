@@ -109,14 +109,14 @@ export const QualityIcon = ({ className }: IconProps) => (
   </svg>
 )
 
-/** A heart, outlined: not a favourite. */
+/** A heart, outlined: not a favorite. */
 export const HeartIcon = ({ className }: IconProps) => (
   <svg {...base(className)}>
     <path d="M12 20.7 10.6 19.4C5.4 14.7 2 11.6 2 7.8 2 4.7 4.4 2.3 7.5 2.3c1.7 0 3.4.8 4.5 2.1 1.1-1.3 2.8-2.1 4.5-2.1 3.1 0 5.5 2.4 5.5 5.5 0 3.8-3.4 6.9-8.6 11.6L12 20.7Zm0-2.7c4.8-4.3 8-7.2 8-10.2 0-2-1.5-3.5-3.5-3.5-1.5 0-3 1-3.6 2.4h-1.8C10.5 5.3 9 4.3 7.5 4.3 5.5 4.3 4 5.8 4 7.8c0 3 3.2 5.9 8 10.2Z" />
   </svg>
 )
 
-/** A heart, filled: a favourite. */
+/** A heart, filled: a favorite. */
 export const HeartFilledIcon = ({ className }: IconProps) => (
   <svg {...base(className)}>
     <path d="M12 20.7 10.6 19.4C5.4 14.7 2 11.6 2 7.8 2 4.7 4.4 2.3 7.5 2.3c1.7 0 3.4.8 4.5 2.1 1.1-1.3 2.8-2.1 4.5-2.1 3.1 0 5.5 2.4 5.5 5.5 0 3.8-3.4 6.9-8.6 11.6L12 20.7Z" />

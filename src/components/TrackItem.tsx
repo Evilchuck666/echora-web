@@ -6,17 +6,17 @@ import { NowPlayingIcon, PauseIcon, PlayIcon } from '../player/icons'
 import { QueueMenu } from '../player/QueueMenu'
 import { selectCurrentTrack, usePlayer, type PlayerTrack } from '../player/store'
 import { Cover } from './Cover'
-import { FavouriteButton } from './FavouriteButton'
+import { FavoriteButton } from './FavoriteButton'
 
-/** A track with the fields this row shows: search results and favourites both fit. */
-type ItemTrack = PlayerTrack & { favourite?: boolean }
+/** A track with the fields this row shows: search results and favorites both fit. */
+type ItemTrack = PlayerTrack & { favorite?: boolean }
 
 /** Shown on hover or focus (and always on touch screens), like the "⋯" menu: the row stays quiet otherwise. */
 export const ON_HOVER = 'opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100'
 
 interface TrackItemProps {
   track: ItemTrack
-  /** What its play button does: play this track alone, unless given (e.g. play every favourite from this one). */
+  /** What its play button does: play this track alone, unless given (e.g. play every favorite from this one). */
   onPlay?: () => void
   /** Shown first in the row, e.g. a handle to drag it. */
   before?: ReactNode
@@ -70,10 +70,10 @@ export function TrackItem({ track, onPlay = () => playQueue([track]), before, af
         </p>
       </div>
       {note && <span className="hidden shrink-0 text-sm text-neutral-400 sm:block">{note}</span>}
-      <FavouriteButton
+      <FavoriteButton
         kind="track"
         id={track.id}
-        favourite={track.favourite}
+        favorite={track.favorite}
         name={title}
         className={`h-8 w-8 shrink-0 ${ON_HOVER} aria-pressed:opacity-100`}
         iconClassName="h-4.5 w-4.5"

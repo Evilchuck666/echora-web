@@ -17,8 +17,8 @@ export interface PlayerTrack {
   hasLyrics?: boolean
   /** The file's ReplayGain tags, when it has any (volume leveling, see replaygain.ts). */
   replayGain?: ReplayGain
-  /** Whether it was one of the user's favourites when it was queued (the heart in the bar; changes win, see favourites.ts). */
-  favourite?: boolean
+  /** Whether it was one of the user's favorites when it was queued (the heart in the bar; changes win, see favorites.ts). */
+  favorite?: boolean
   artist?: { id?: string; name?: string }
   album?: { id?: string; title?: string; coverUrl?: string | null }
 }
@@ -37,7 +37,7 @@ export type Quality = 'original' | 'data-saver'
 
 /**
  * Volume leveling with ReplayGain tags. Off: tracks play as they are. Track: each at the same loudness. Auto: a whole
- * album played in order keeps its own dynamics (album gain), anything else is levelled track by track.
+ * album played in order keeps its own dynamics (album gain), anything else is leveled track by track.
  */
 export type Leveling = 'off' | 'track' | 'auto'
 

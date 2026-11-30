@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useParams } from 'react-router'
 import { ArtistImage } from '../components/ArtistImage'
 import { Breadcrumbs } from '../components/Breadcrumbs'
-import { FavouriteButton } from '../components/FavouriteButton'
+import { FavoriteButton } from '../components/FavoriteButton'
 import { InfiniteScrollTrigger } from '../components/InfiniteScrollTrigger'
 import { AlbumCard } from '../components/LibraryCards'
 import { QueryError } from '../components/QueryError'
@@ -45,7 +45,7 @@ export function ArtistPage() {
           <p className="mt-1 text-sm text-neutral-400">{total !== undefined ? plural(total, 'album') : ' '}</p>
           <div className="mt-4 flex items-center gap-2">
             {members.length > 0 && <PlayAllButton artistId={id} name={name} />}
-            {artist.data && <FavouriteButton kind="artist" id={artist.data.id} favourite={artist.data.favourite} name={name} className="h-8 w-8" />}
+            {artist.data && <FavoriteButton kind="artist" id={artist.data.id} favorite={artist.data.favorite} name={name} className="h-8 w-8" />}
           </div>
         </div>
       </header>

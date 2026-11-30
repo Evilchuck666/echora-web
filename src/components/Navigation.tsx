@@ -61,8 +61,8 @@ export function Navigation() {
           <NavItem to="/tracks" end icon={<TracksIcon />}>
             Tracks
           </NavItem>
-          <NavItem to="/favourites" icon={<HeartIcon />}>
-            Favourites
+          <NavItem to="/favorites" icon={<HeartIcon />}>
+            Favorites
           </NavItem>
           <NavItem to="/history" icon={<HistoryIcon />}>
             History
@@ -104,7 +104,7 @@ function Playlists() {
     onDragStart: ({ active }) => `Picked up ${name(active.id)}.`,
     onDragOver: ({ active, over }) => (over ? `${name(active.id)} is at ${position(over.id)}.` : `${name(active.id)} is outside the playlists.`),
     onDragEnd: ({ active, over }) => (over ? `${name(active.id)} dropped at ${position(over.id)}.` : `${name(active.id)} put back.`),
-    onDragCancel: ({ active }) => `Moving ${name(active.id)} cancelled.`,
+    onDragCancel: ({ active }) => `Moving ${name(active.id)} canceled.`,
   }
 
   function onDragEnd({ active, over }: DragEndEvent) {

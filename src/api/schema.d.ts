@@ -104,7 +104,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/albums/{id}/favourite": {
+    "/api/albums/{id}/favorite": {
         parameters: {
             query?: never;
             header?: never;
@@ -113,22 +113,22 @@ export interface paths {
         };
         get?: never;
         /**
-         * Adds the album to the favourites of the user making the request
-         * @description Idempotent: adding a favourite twice is not an error. The user's favourite albums are listed by GET /api/favourites/albums.
+         * Adds the album to the favorites of the user making the request
+         * @description Idempotent: adding a favorite twice is not an error. The user's favorite albums are listed by GET /api/favorites/albums.
          */
-        put: operations["add_favourite_album"];
+        put: operations["add_favorite_album"];
         post?: never;
         /**
-         * Removes the album from the favourites of the user making the request
-         * @description Idempotent: removing a favourite that is not there is not an error.
+         * Removes the album from the favorites of the user making the request
+         * @description Idempotent: removing a favorite that is not there is not an error.
          */
-        delete: operations["remove_favourite_album"];
+        delete: operations["remove_favorite_album"];
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/favourites/albums": {
+    "/api/favorites/albums": {
         parameters: {
             query?: never;
             header?: never;
@@ -139,7 +139,7 @@ export interface paths {
          * Retrieves the collection of Album resources.
          * @description Retrieves the collection of Album resources.
          */
-        get: operations["favourites_albums"];
+        get: operations["favorites_albums"];
         put?: never;
         post?: never;
         delete?: never;
@@ -228,7 +228,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/artists/{id}/favourite": {
+    "/api/artists/{id}/favorite": {
         parameters: {
             query?: never;
             header?: never;
@@ -237,22 +237,22 @@ export interface paths {
         };
         get?: never;
         /**
-         * Adds the artist to the favourites of the user making the request
-         * @description Idempotent: adding a favourite twice is not an error. The user's favourite artists are listed by GET /api/favourites/artists.
+         * Adds the artist to the favorites of the user making the request
+         * @description Idempotent: adding a favorite twice is not an error. The user's favorite artists are listed by GET /api/favorites/artists.
          */
-        put: operations["add_favourite_artist"];
+        put: operations["add_favorite_artist"];
         post?: never;
         /**
-         * Removes the artist from the favourites of the user making the request
-         * @description Idempotent: removing a favourite that is not there is not an error.
+         * Removes the artist from the favorites of the user making the request
+         * @description Idempotent: removing a favorite that is not there is not an error.
          */
-        delete: operations["remove_favourite_artist"];
+        delete: operations["remove_favorite_artist"];
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/favourites/artists": {
+    "/api/favorites/artists": {
         parameters: {
             query?: never;
             header?: never;
@@ -263,7 +263,7 @@ export interface paths {
          * Retrieves the collection of Artist resources.
          * @description Retrieves the collection of Artist resources.
          */
-        get: operations["favourites_artists"];
+        get: operations["favorites_artists"];
         put?: never;
         post?: never;
         delete?: never;
@@ -517,7 +517,7 @@ export interface paths {
         };
         /**
          * The items of a playlist, in its order
-         * @description Each item has its own id (a track added twice is two items), its position (index from 0 in the playlist), the date it was added, and its whole track as GET /api/tracks returns it (signed streamUrl and opusStreamUrl, favourite, album with its coverUrl). Paginated, 30 per page.
+         * @description Each item has its own id (a track added twice is two items), its position (index from 0 in the playlist), the date it was added, and its whole track as GET /api/tracks returns it (signed streamUrl and opusStreamUrl, favorite, album with its coverUrl). Paginated, 30 per page.
          */
         get: operations["api_playlists_iditems_get_collection"];
         put?: never;
@@ -600,7 +600,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/favourites/tracks": {
+    "/api/favorites/tracks": {
         parameters: {
             query?: never;
             header?: never;
@@ -611,7 +611,7 @@ export interface paths {
          * Retrieves the collection of Track resources.
          * @description Retrieves the collection of Track resources.
          */
-        get: operations["favourites_tracks"];
+        get: operations["favorites_tracks"];
         put?: never;
         post?: never;
         delete?: never;
@@ -680,7 +680,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/tracks/{id}/favourite": {
+    "/api/tracks/{id}/favorite": {
         parameters: {
             query?: never;
             header?: never;
@@ -689,16 +689,16 @@ export interface paths {
         };
         get?: never;
         /**
-         * Adds the track to the favourites of the user making the request
-         * @description Idempotent: adding a favourite twice is not an error. The user's favourite tracks are listed by GET /api/favourites/tracks.
+         * Adds the track to the favorites of the user making the request
+         * @description Idempotent: adding a favorite twice is not an error. The user's favorite tracks are listed by GET /api/favorites/tracks.
          */
-        put: operations["add_favourite_track"];
+        put: operations["add_favorite_track"];
         post?: never;
         /**
-         * Removes the track from the favourites of the user making the request
-         * @description Idempotent: removing a favourite that is not there is not an error.
+         * Removes the track from the favorites of the user making the request
+         * @description Idempotent: removing a favorite that is not there is not an error.
          */
-        delete: operations["remove_favourite_track"];
+        delete: operations["remove_favorite_track"];
         options?: never;
         head?: never;
         patch?: never;
@@ -942,7 +942,7 @@ export interface paths {
         put?: never;
         post?: never;
         /**
-         * Deletes an account, with its playlists, favourites and picture (administrators only)
+         * Deletes an account, with its playlists, favorites and picture (administrators only)
          * @description Its sessions end at once.
          */
         delete: operations["api_users_id_delete"];
@@ -988,10 +988,10 @@ export interface components {
             /** @description Signed URL of the cover image (from the album folder, or else TheAudioDB), or null when there is none; works without an Authorization header, e.g. as the src of an <img> */
             coverUrl?: string | null;
             /**
-             * @description Whether this album is one of the favourites of the user making the request (PUT or DELETE /api/albums/{id}/favourite)
+             * @description Whether this album is one of the favorites of the user making the request (PUT or DELETE /api/albums/{id}/favorite)
              * @default false
              */
-            favourite?: boolean;
+            favorite?: boolean;
             /**
              * Format: date-time
              * @description When a scan first found the album in the library (GET /api/albums/recently-added lists the latest first)
@@ -1026,10 +1026,10 @@ export interface components {
             /** @description Signed URL of the cover image (from the album folder, or else TheAudioDB), or null when there is none; works without an Authorization header, e.g. as the src of an <img> */
             coverUrl?: string | null;
             /**
-             * @description Whether this album is one of the favourites of the user making the request (PUT or DELETE /api/albums/{id}/favourite)
+             * @description Whether this album is one of the favorites of the user making the request (PUT or DELETE /api/albums/{id}/favorite)
              * @default false
              */
-            favourite?: boolean;
+            favorite?: boolean;
             /**
              * Format: date-time
              * @description When a scan first found the album in the library (GET /api/albums/recently-added lists the latest first)
@@ -1064,10 +1064,10 @@ export interface components {
             /** @description Signed URL of the cover image (from the album folder, or else TheAudioDB), or null when there is none; works without an Authorization header, e.g. as the src of an <img> */
             coverUrl?: string | null;
             /**
-             * @description Whether this album is one of the favourites of the user making the request (PUT or DELETE /api/albums/{id}/favourite)
+             * @description Whether this album is one of the favorites of the user making the request (PUT or DELETE /api/albums/{id}/favorite)
              * @default false
              */
-            favourite?: boolean;
+            favorite?: boolean;
             /**
              * Format: date-time
              * @description When a scan first found the album in the library (GET /api/albums/recently-added lists the latest first)
@@ -1102,10 +1102,10 @@ export interface components {
             /** @description Signed URL of the cover image (from the album folder, or else TheAudioDB), or null when there is none; works without an Authorization header, e.g. as the src of an <img> */
             coverUrl?: string | null;
             /**
-             * @description Whether this album is one of the favourites of the user making the request (PUT or DELETE /api/albums/{id}/favourite)
+             * @description Whether this album is one of the favorites of the user making the request (PUT or DELETE /api/albums/{id}/favorite)
              * @default false
              */
-            favourite?: boolean;
+            favorite?: boolean;
             /**
              * Format: date-time
              * @description When a scan first found the album in the library (GET /api/albums/recently-added lists the latest first)
@@ -1146,10 +1146,10 @@ export interface components {
             /** @description Signed URL of a thumbnail of the artist (from the artist folder, or else TheAudioDB), or null when there is none; works without an Authorization header, e.g. as the src of an <img> */
             coverUrl?: string | null;
             /**
-             * @description Whether this artist is one of the favourites of the user making the request (PUT or DELETE /api/artists/{id}/favourite)
+             * @description Whether this artist is one of the favorites of the user making the request (PUT or DELETE /api/artists/{id}/favorite)
              * @default false
              */
-            favourite?: boolean;
+            favorite?: boolean;
             name?: string;
         };
         /** @description A performer: the album artist of an album or the artist of a track. */
@@ -1171,10 +1171,10 @@ export interface components {
             /** @description Signed URL of a thumbnail of the artist (from the artist folder, or else TheAudioDB), or null when there is none; works without an Authorization header, e.g. as the src of an <img> */
             coverUrl?: string | null;
             /**
-             * @description Whether this artist is one of the favourites of the user making the request (PUT or DELETE /api/artists/{id}/favourite)
+             * @description Whether this artist is one of the favorites of the user making the request (PUT or DELETE /api/artists/{id}/favorite)
              * @default false
              */
-            favourite?: boolean;
+            favorite?: boolean;
             name?: string;
         };
         /** @description A performer: the album artist of an album or the artist of a track. */
@@ -1202,10 +1202,10 @@ export interface components {
             /** @description Signed URL of a thumbnail of the artist (from the artist folder, or else TheAudioDB), or null when there is none; works without an Authorization header, e.g. as the src of an <img> */
             coverUrl?: string | null;
             /**
-             * @description Whether this artist is one of the favourites of the user making the request (PUT or DELETE /api/artists/{id}/favourite)
+             * @description Whether this artist is one of the favorites of the user making the request (PUT or DELETE /api/artists/{id}/favorite)
              * @default false
              */
-            favourite?: boolean;
+            favorite?: boolean;
             name?: string;
         };
         /** @description A performer: the album artist of an album or the artist of a track. */
@@ -1227,10 +1227,10 @@ export interface components {
             /** @description Signed URL of a thumbnail of the artist (from the artist folder, or else TheAudioDB), or null when there is none; works without an Authorization header, e.g. as the src of an <img> */
             coverUrl?: string | null;
             /**
-             * @description Whether this artist is one of the favourites of the user making the request (PUT or DELETE /api/artists/{id}/favourite)
+             * @description Whether this artist is one of the favorites of the user making the request (PUT or DELETE /api/artists/{id}/favorite)
              * @default false
              */
-            favourite?: boolean;
+            favorite?: boolean;
             name?: string;
         };
         /** @description A performer: the album artist of an album or the artist of a track. */
@@ -1756,10 +1756,10 @@ export interface components {
             /** @description Signed URL of the audio converted to Opus (Ogg, 256 kbit/s), to save bandwidth. Left out for MP3 tracks, which are only served as they are. Valid and usable like streamUrl. The first request for a track waits for the conversion (a few seconds) */
             opusStreamUrl?: string | null;
             /**
-             * @description Whether this track is one of the favourites of the user making the request (PUT or DELETE /api/tracks/{id}/favourite)
+             * @description Whether this track is one of the favorites of the user making the request (PUT or DELETE /api/tracks/{id}/favorite)
              * @default false
              */
-            favourite?: boolean;
+            favorite?: boolean;
             replayGain?: {
                 /** @example -6.48 */
                 trackGain?: number;
@@ -1798,10 +1798,10 @@ export interface components {
             /** @description Signed URL of the audio converted to Opus (Ogg, 256 kbit/s), to save bandwidth. Left out for MP3 tracks, which are only served as they are. Valid and usable like streamUrl. The first request for a track waits for the conversion (a few seconds) */
             opusStreamUrl?: string | null;
             /**
-             * @description Whether this track is one of the favourites of the user making the request (PUT or DELETE /api/tracks/{id}/favourite)
+             * @description Whether this track is one of the favorites of the user making the request (PUT or DELETE /api/tracks/{id}/favorite)
              * @default false
              */
-            favourite?: boolean;
+            favorite?: boolean;
             replayGain?: {
                 /** @example -6.48 */
                 trackGain?: number;
@@ -1840,10 +1840,10 @@ export interface components {
             /** @description Signed URL of the audio converted to Opus (Ogg, 256 kbit/s), to save bandwidth. Left out for MP3 tracks, which are only served as they are. Valid and usable like streamUrl. The first request for a track waits for the conversion (a few seconds) */
             opusStreamUrl?: string | null;
             /**
-             * @description Whether this track is one of the favourites of the user making the request (PUT or DELETE /api/tracks/{id}/favourite)
+             * @description Whether this track is one of the favorites of the user making the request (PUT or DELETE /api/tracks/{id}/favorite)
              * @default false
              */
-            favourite?: boolean;
+            favorite?: boolean;
             replayGain?: {
                 /** @example -6.48 */
                 trackGain?: number;
@@ -1882,10 +1882,10 @@ export interface components {
             /** @description Signed URL of the audio converted to Opus (Ogg, 256 kbit/s), to save bandwidth. Left out for MP3 tracks, which are only served as they are. Valid and usable like streamUrl. The first request for a track waits for the conversion (a few seconds) */
             opusStreamUrl?: string | null;
             /**
-             * @description Whether this track is one of the favourites of the user making the request (PUT or DELETE /api/tracks/{id}/favourite)
+             * @description Whether this track is one of the favorites of the user making the request (PUT or DELETE /api/tracks/{id}/favorite)
              * @default false
              */
-            favourite?: boolean;
+            favorite?: boolean;
             replayGain?: {
                 /** @example -6.48 */
                 trackGain?: number;
@@ -1914,7 +1914,7 @@ export interface components {
             /** @description Length in milliseconds, when known. */
             readonly durationMs?: number | null;
             readonly genre?: string | null;
-            /** @description Unsynchronised lyrics from the tags, lines separated by \n. */
+            /** @description Unsynchronized lyrics from the tags, lines separated by \n. */
             readonly lyrics?: string | null;
             /** @description Container format: "flac" or "mp3". */
             readonly format?: string;
@@ -1926,10 +1926,10 @@ export interface components {
             /** @description Signed URL of the audio converted to Opus (Ogg, 256 kbit/s), to save bandwidth. Left out for MP3 tracks, which are only served as they are. Valid and usable like streamUrl. The first request for a track waits for the conversion (a few seconds) */
             opusStreamUrl?: string | null;
             /**
-             * @description Whether this track is one of the favourites of the user making the request (PUT or DELETE /api/tracks/{id}/favourite)
+             * @description Whether this track is one of the favorites of the user making the request (PUT or DELETE /api/tracks/{id}/favorite)
              * @default false
              */
-            favourite?: boolean;
+            favorite?: boolean;
             replayGain?: {
                 /** @example -6.48 */
                 trackGain?: number;
@@ -1968,10 +1968,10 @@ export interface components {
             /** @description Signed URL of the audio converted to Opus (Ogg, 256 kbit/s), to save bandwidth. Left out for MP3 tracks, which are only served as they are. Valid and usable like streamUrl. The first request for a track waits for the conversion (a few seconds) */
             opusStreamUrl?: string | null;
             /**
-             * @description Whether this track is one of the favourites of the user making the request (PUT or DELETE /api/tracks/{id}/favourite)
+             * @description Whether this track is one of the favorites of the user making the request (PUT or DELETE /api/tracks/{id}/favorite)
              * @default false
              */
-            favourite?: boolean;
+            favorite?: boolean;
             replayGain?: {
                 /** @example -6.48 */
                 trackGain?: number;
@@ -2010,10 +2010,10 @@ export interface components {
             /** @description Signed URL of the audio converted to Opus (Ogg, 256 kbit/s), to save bandwidth. Left out for MP3 tracks, which are only served as they are. Valid and usable like streamUrl. The first request for a track waits for the conversion (a few seconds) */
             opusStreamUrl?: string | null;
             /**
-             * @description Whether this track is one of the favourites of the user making the request (PUT or DELETE /api/tracks/{id}/favourite)
+             * @description Whether this track is one of the favorites of the user making the request (PUT or DELETE /api/tracks/{id}/favorite)
              * @default false
              */
-            favourite?: boolean;
+            favorite?: boolean;
             replayGain?: {
                 /** @example -6.48 */
                 trackGain?: number;
@@ -2052,10 +2052,10 @@ export interface components {
             /** @description Signed URL of the audio converted to Opus (Ogg, 256 kbit/s), to save bandwidth. Left out for MP3 tracks, which are only served as they are. Valid and usable like streamUrl. The first request for a track waits for the conversion (a few seconds) */
             opusStreamUrl?: string | null;
             /**
-             * @description Whether this track is one of the favourites of the user making the request (PUT or DELETE /api/tracks/{id}/favourite)
+             * @description Whether this track is one of the favorites of the user making the request (PUT or DELETE /api/tracks/{id}/favorite)
              * @default false
              */
-            favourite?: boolean;
+            favorite?: boolean;
             replayGain?: {
                 /** @example -6.48 */
                 trackGain?: number;
@@ -2094,10 +2094,10 @@ export interface components {
             /** @description Signed URL of the audio converted to Opus (Ogg, 256 kbit/s), to save bandwidth. Left out for MP3 tracks, which are only served as they are. Valid and usable like streamUrl. The first request for a track waits for the conversion (a few seconds) */
             opusStreamUrl?: string | null;
             /**
-             * @description Whether this track is one of the favourites of the user making the request (PUT or DELETE /api/tracks/{id}/favourite)
+             * @description Whether this track is one of the favorites of the user making the request (PUT or DELETE /api/tracks/{id}/favorite)
              * @default false
              */
-            favourite?: boolean;
+            favorite?: boolean;
             replayGain?: {
                 /** @example -6.48 */
                 trackGain?: number;
@@ -2126,7 +2126,7 @@ export interface components {
             /** @description Length in milliseconds, when known. */
             readonly durationMs?: number | null;
             readonly genre?: string | null;
-            /** @description Unsynchronised lyrics from the tags, lines separated by \n. */
+            /** @description Unsynchronized lyrics from the tags, lines separated by \n. */
             readonly lyrics?: string | null;
             /** @description Container format: "flac" or "mp3". */
             readonly format?: string;
@@ -2138,10 +2138,10 @@ export interface components {
             /** @description Signed URL of the audio converted to Opus (Ogg, 256 kbit/s), to save bandwidth. Left out for MP3 tracks, which are only served as they are. Valid and usable like streamUrl. The first request for a track waits for the conversion (a few seconds) */
             opusStreamUrl?: string | null;
             /**
-             * @description Whether this track is one of the favourites of the user making the request (PUT or DELETE /api/tracks/{id}/favourite)
+             * @description Whether this track is one of the favorites of the user making the request (PUT or DELETE /api/tracks/{id}/favorite)
              * @default false
              */
-            favourite?: boolean;
+            favorite?: boolean;
             replayGain?: {
                 /** @example -6.48 */
                 trackGain?: number;
@@ -2532,7 +2532,7 @@ export interface operations {
             };
         };
     };
-    add_favourite_album: {
+    add_favorite_album: {
         parameters: {
             query?: never;
             header?: never;
@@ -2544,7 +2544,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The album is one of the user's favourites (now, or already was) */
+            /** @description The album is one of the user's favorites (now, or already was) */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -2567,7 +2567,7 @@ export interface operations {
             };
         };
     };
-    remove_favourite_album: {
+    remove_favorite_album: {
         parameters: {
             query?: never;
             header?: never;
@@ -2579,7 +2579,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The album is not one of the user's favourites (now, or already wasn't) */
+            /** @description The album is not one of the user's favorites (now, or already wasn't) */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -2602,7 +2602,7 @@ export interface operations {
             };
         };
     };
-    favourites_albums: {
+    favorites_albums: {
         parameters: {
             query?: {
                 /** @description The collection page number */
@@ -2842,7 +2842,7 @@ export interface operations {
             };
         };
     };
-    add_favourite_artist: {
+    add_favorite_artist: {
         parameters: {
             query?: never;
             header?: never;
@@ -2854,7 +2854,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The artist is one of the user's favourites (now, or already was) */
+            /** @description The artist is one of the user's favorites (now, or already was) */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -2877,7 +2877,7 @@ export interface operations {
             };
         };
     };
-    remove_favourite_artist: {
+    remove_favorite_artist: {
         parameters: {
             query?: never;
             header?: never;
@@ -2889,7 +2889,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The artist is not one of the user's favourites (now, or already wasn't) */
+            /** @description The artist is not one of the user's favorites (now, or already wasn't) */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -2912,7 +2912,7 @@ export interface operations {
             };
         };
     };
-    favourites_artists: {
+    favorites_artists: {
         parameters: {
             query?: {
                 /** @description The collection page number */
@@ -3952,7 +3952,7 @@ export interface operations {
             };
         };
     };
-    favourites_tracks: {
+    favorites_tracks: {
         parameters: {
             query?: {
                 /** @description The collection page number */
@@ -4166,7 +4166,7 @@ export interface operations {
             };
         };
     };
-    add_favourite_track: {
+    add_favorite_track: {
         parameters: {
             query?: never;
             header?: never;
@@ -4178,7 +4178,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The track is one of the user's favourites (now, or already was) */
+            /** @description The track is one of the user's favorites (now, or already was) */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -4201,7 +4201,7 @@ export interface operations {
             };
         };
     };
-    remove_favourite_track: {
+    remove_favorite_track: {
         parameters: {
             query?: never;
             header?: never;
@@ -4213,7 +4213,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The track is not one of the user's favourites (now, or already wasn't) */
+            /** @description The track is not one of the user's favorites (now, or already wasn't) */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -4673,7 +4673,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        /** @description The picture: JPEG, PNG or WebP, up to 5 MB, in a multipart/form-data field named "file". It is cropped to a centred square of up to 300×300 and encoded again as JPEG (without its metadata). */
+        /** @description The picture: JPEG, PNG or WebP, up to 5 MB, in a multipart/form-data field named "file". It is cropped to a centered square of up to 300×300 and encoded again as JPEG (without its metadata). */
         requestBody: {
             content: {
                 "multipart/form-data": {
@@ -5134,7 +5134,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        /** @description The picture: JPEG, PNG or WebP, up to 5 MB, in a multipart/form-data field named "file". It is cropped to a centred square of up to 300×300 and encoded again as JPEG (without its metadata). */
+        /** @description The picture: JPEG, PNG or WebP, up to 5 MB, in a multipart/form-data field named "file". It is cropped to a centered square of up to 300×300 and encoded again as JPEG (without its metadata). */
         requestBody: {
             content: {
                 "multipart/form-data": {

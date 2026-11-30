@@ -13,7 +13,7 @@ interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   hint?: string
 }
 
-/** A labelled text field, with its error or a hint under it. */
+/** A labeled text field, with its error or a hint under it. */
 export function Field({ label, error, hint, ...input }: FieldProps) {
   const id = useId()
   const note = error ?? hint

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { Breadcrumbs } from '../components/Breadcrumbs'
 import { Cover } from '../components/Cover'
-import { FavouriteButton } from '../components/FavouriteButton'
+import { FavoriteButton } from '../components/FavoriteButton'
 import { InfiniteScrollTrigger } from '../components/InfiniteScrollTrigger'
 import { QueryError } from '../components/QueryError'
 import { Spinner } from '../components/Spinner'
@@ -104,7 +104,7 @@ export function AlbumPage() {
               {albumIsCurrent && playing ? <PauseIcon /> : <PlayIcon />}
               {albumIsCurrent && playing ? 'Pause' : 'Play'}
             </button>
-            <FavouriteButton kind="album" id={album.data.id} favourite={album.data.favourite} name={title} className="h-8 w-8" />
+            <FavoriteButton kind="album" id={album.data.id} favorite={album.data.favorite} name={title} className="h-8 w-8" />
             {members.length > 0 && <QueueMenu name={title} tracks={allTracks} />}
           </div>
         </div>
@@ -228,10 +228,10 @@ function TrackRow({ track, albumArtistId, current, playing, onPlay }: TrackRowPr
           </Link>
         )}
       </div>
-      <FavouriteButton
+      <FavoriteButton
         kind="track"
         id={track.id}
-        favourite={track.favourite}
+        favorite={track.favorite}
         name={track.title ?? 'Unknown track'}
         className={`-my-1 h-8 w-8 shrink-0 ${ON_HOVER} aria-pressed:opacity-100`}
         iconClassName="h-4.5 w-4.5"

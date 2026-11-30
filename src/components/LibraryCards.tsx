@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { albumIri, fetchAllTracks } from '../library/queries'
 import { QueueMenu } from '../player/QueueMenu'
 import { ArtistImage } from './ArtistImage'
-import { FavouriteButton } from './FavouriteButton'
+import { FavoriteButton } from './FavoriteButton'
 import { ON_HOVER } from './TrackItem'
 import { Cover } from './Cover'
 
@@ -12,7 +12,7 @@ interface ArtistSummary {
   id?: string
   name?: string
   coverUrl?: string | null
-  favourite?: boolean
+  favorite?: boolean
 }
 
 interface AlbumSummary {
@@ -20,13 +20,13 @@ interface AlbumSummary {
   title?: string
   year?: number | null
   coverUrl?: string | null
-  favourite?: boolean
+  favorite?: boolean
   artist?: { name?: string }
 }
 
 /**
  * An artist's round thumbnail and name, linking to the artist, and a heart over the thumbnail: shown on hover or
- * focus (and on touch screens), and while the artist is a favourite.
+ * focus (and on touch screens), and while the artist is a favorite.
  */
 export function ArtistCard({ artist }: { artist: ArtistSummary }) {
   const name = artist.name ?? 'Unknown artist'
@@ -42,10 +42,10 @@ export function ArtistCard({ artist }: { artist: ArtistSummary }) {
       {/* A layer the size of the (square) thumbnail, letting clicks through to it: the heart inside the circle's
           bottom-right edge, as on the album cards. */}
       <div className="pointer-events-none absolute inset-x-0 top-0 aspect-square">
-        <FavouriteButton
+        <FavoriteButton
           kind="artist"
           id={artist.id}
-          favourite={artist.favourite}
+          favorite={artist.favorite}
           name={name}
           className={`pointer-events-auto absolute right-[6%] bottom-[6%] h-8 w-8 rounded-full bg-neutral-950/80 ${ON_HOVER} aria-pressed:opacity-100`}
           iconClassName="h-4.5 w-4.5"
@@ -75,17 +75,17 @@ export function AlbumCard({ album, showArtist = false }: { album: AlbumSummary; 
       </Link>
       {id && (
         // A layer the size of the (square) cover, letting clicks through to it: "⋯" in its top-right corner, the
-        // heart in its bottom-right one (kept in view while the album is a favourite).
+        // heart in its bottom-right one (kept in view while the album is a favorite).
         <div className="pointer-events-none absolute inset-x-0 top-0 aspect-square">
           <QueueMenu
             name={title}
             tracks={() => fetchAllTracks({ album: albumIri(id) })}
             className={`pointer-events-auto absolute top-2 right-2 rounded-full bg-neutral-950/80 ${ON_HOVER} has-aria-expanded:opacity-100`}
           />
-          <FavouriteButton
+          <FavoriteButton
             kind="album"
             id={id}
-            favourite={album.favourite}
+            favorite={album.favorite}
             name={title}
             className={`pointer-events-auto absolute right-2 bottom-2 h-8 w-8 rounded-full bg-neutral-950/80 ${ON_HOVER} aria-pressed:opacity-100`}
             iconClassName="h-4.5 w-4.5"

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { Cover } from '../components/Cover'
-import { FavouriteButton } from '../components/FavouriteButton'
+import { FavoriteButton } from '../components/FavoriteButton'
 import { formatDuration } from '../library/format'
 import { AUTOPLAY_BLOCKED, cycleRepeat, next, previous, seek, seekBy, setVolume, toggleMute, togglePlay, toggleShuffle } from './engine'
 import {
@@ -121,10 +121,10 @@ export function PlayerBar() {
               )}
             </div>
             {track && (
-              <FavouriteButton
+              <FavoriteButton
                 kind="track"
                 id={track.id}
-                favourite={track.favourite}
+                favorite={track.favorite}
                 name={track.title ?? 'Unknown track'}
                 className="hidden h-8 w-8 shrink-0 sm:flex"
                 iconClassName="h-4.5 w-4.5"
@@ -133,7 +133,7 @@ export function PlayerBar() {
           </div>
 
           <div className="flex shrink-0 flex-col items-center gap-1 md:flex-1">
-            {/* A little higher than centred (wide screens, where the slider is below): away from the slider's thumb. */}
+            {/* A little higher than centered (wide screens, where the slider is below): away from the slider's thumb. */}
             <div className="flex items-center gap-2 sm:-translate-y-1 sm:gap-4">
               <ShuffleButton />
               <button
@@ -232,7 +232,7 @@ export function Progress({ disabled, className = 'hidden w-full max-w-xl sm:flex
   const duration = usePlayer((state) => state.duration)
   const [dragging, setDragging] = useState<number | null>(null)
   const shown = dragging ?? currentTime
-  // How much of the track the slider fills (its own colour up to the thumb: a styled slider loses the browser's).
+  // How much of the track the slider fills (its own color up to the thumb: a styled slider loses the browser's).
   const fill = duration > 0 ? Math.min(shown / duration, 1) * 100 : 0
 
   function commit() {

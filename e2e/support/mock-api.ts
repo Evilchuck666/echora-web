@@ -112,8 +112,8 @@ export class MockApi {
   /** The next refresh is carried out, but its response never reaches the page (as when the network drops). */
   loseNextRefreshResponse = false
 
-  /** The user's favourites of each kind, by id, newest first (as the API lists them). */
-  readonly favourites: Record<'track' | 'album' | 'artist', string[]> = { track: [], album: [], artist: [] }
+  /** The user's favorites of each kind, by id, newest first (as the API lists them). */
+  readonly favorites: Record<'track' | 'album' | 'artist', string[]> = { track: [], album: [], artist: [] }
   /** The user's playlists, in the user's order (a new one first), as the API keeps them. */
   readonly playlists: MockPlaylist[] = []
   private changes = 0
@@ -121,8 +121,8 @@ export class MockApi {
 
   /** Bodies of POST /api/transcodes (the tracks to convert to Opus ahead of time), in order. */
   readonly transcodes: { device: string; tracks: string[] }[] = []
-  /** The next favourite changes answer 500, as when the API is down. */
-  failFavourites = 0
+  /** The next favorite changes answer 500, as when the API is down. */
+  failFavorites = 0
 
   /** Plays reported (POST /api/tracks/{id}/plays), with the account and when, in the order received. */
   readonly plays: { userId: string; trackId: string; at: number }[] = []
@@ -247,7 +247,7 @@ export class MockApi {
       id: artist.id,
       name: artist.name,
       ...(artist.image ? { coverUrl: this.signed(`/api/artists/${artist.id}/cover`) } : {}),
-      favourite: this.favourites.artist.includes(artist.id),
+      favorite: this.favorites.artist.includes(artist.id),
     }
   }
 
@@ -260,7 +260,7 @@ export class MockApi {
       title: album.title,
       year: album.year,
       ...(album.cover ? { coverUrl: this.signed(`/api/albums/${album.id}/cover`) } : {}),
-      favourite: this.favourites.album.includes(album.id),
+      favorite: this.favorites.album.includes(album.id),
       addedAt: album.addedAt,
       ...(withArtist ? { artist: { '@id': `/api/artists/${artist.id}`, '@type': 'Artist', id: artist.id, name: artist.name } } : {}),
     }
@@ -287,7 +287,7 @@ export class MockApi {
       streamUrl: this.signed(`/api/tracks/${track.id}/stream`),
       opusStreamUrl: flac ? this.signed(`/api/tracks/${track.id}/stream/opus`) : null,
       hasLyrics: track.hasLyrics,
-      favourite: this.favourites.track.includes(track.id),
+      favorite: this.favorites.track.includes(track.id),
       // Killer's files have ReplayGain tags (track and album), the rest none.
       ...(album.title === 'Killer' ? { replayGain: { trackGain: -6 - track.trackNumber, trackPeak: 0.98, albumGain: -4, albumPeak: 0.99 } } : {}),
     }
@@ -564,32 +564,32 @@ export class MockApi {
       return reply(202, { queued: tracks, ready: [], converting: [] })
     }
 
-    // Favourites: PUT and DELETE are idempotent (204), the lists are newest first.
-    if ((match = /^\/api\/(track|album|artist)s\/([^/]+)\/favourite$/.exec(path))) {
+    // Favorites: PUT and DELETE are idempotent (204), the lists are newest first.
+    if ((match = /^\/api\/(track|album|artist)s\/([^/]+)\/favorite$/.exec(path))) {
       const kind = match[1] as 'track' | 'album' | 'artist'
       const itemId = match[2]
       const items: { id: string }[] = kind === 'track' ? this.tracks : kind === 'album' ? this.albums : this.artists
       if (!items.some((item) => item.id === itemId)) {
         return notFound()
       }
-      if (this.failFavourites > 0) {
-        this.failFavourites--
+      if (this.failFavorites > 0) {
+        this.failFavorites--
         return reply(500, { '@type': 'Error', title: 'An error occurred', detail: 'Internal Server Error', status: 500 })
       }
-      const without = this.favourites[kind].filter((favourite) => favourite !== itemId)
-      this.favourites[kind] = request.method() === 'PUT' ? [itemId, ...without] : without
+      const without = this.favorites[kind].filter((favorite) => favorite !== itemId)
+      this.favorites[kind] = request.method() === 'PUT' ? [itemId, ...without] : without
       return route.fulfill({ status: 204, headers: cors })
     }
-    if ((match = /^\/api\/favourites\/(track|album|artist)s$/.exec(path))) {
+    if ((match = /^\/api\/favorites\/(track|album|artist)s$/.exec(path))) {
       const kind = match[1] as 'track' | 'album' | 'artist'
-      const ids = this.favourites[kind]
+      const ids = this.favorites[kind]
       const members: unknown[] =
         kind === 'track'
-          ? ids.map((favourite) => this.trackJson(this.tracks.find((t) => t.id === favourite)!))
+          ? ids.map((favorite) => this.trackJson(this.tracks.find((t) => t.id === favorite)!))
           : kind === 'album'
-            ? ids.map((favourite) => this.albumJson(this.albums.find((a) => a.id === favourite)!))
-            : ids.map((favourite) => this.artistJson(this.artists.find((a) => a.id === favourite)!))
-      return reply(200, this.collection(`/api/favourites/${kind}s`, members, page))
+            ? ids.map((favorite) => this.albumJson(this.albums.find((a) => a.id === favorite)!))
+            : ids.map((favorite) => this.artistJson(this.artists.find((a) => a.id === favorite)!))
+      return reply(200, this.collection(`/api/favorites/${kind}s`, members, page))
     }
 
     if (await this.handleAccounts(request, path, me, page, reply, () => route.fulfill({ status: 204, headers: cors }))) {

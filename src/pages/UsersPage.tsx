@@ -332,7 +332,7 @@ function DeleteAccountDialog({ account, onClose }: { account: Account; onClose: 
   return (
     <Dialog title={`Delete ${name}'s account?`} onClose={onClose}>
       <form ref={form} onSubmit={submit} className="flex flex-col gap-4">
-        <p className="text-neutral-300">Their playlists, favourites and picture are deleted too, and they are signed out at once. The music stays.</p>
+        <p className="text-neutral-300">Their playlists, favorites and picture are deleted too, and they are signed out at once. The music stays.</p>
         <FormError message={errors.form} />
         <DialogButtons onClose={onClose} submitLabel="Delete" busy={busy} danger />
       </form>

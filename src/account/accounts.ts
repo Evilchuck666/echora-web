@@ -114,7 +114,7 @@ export async function updateUser(id: string, patch: AccountPatch): Promise<Accou
   return account
 }
 
-/** Deletes an account, with its playlists, favourites and picture (administrators; never their own: 409). */
+/** Deletes an account, with its playlists, favorites and picture (administrators; never their own: 409). */
 export async function deleteUser(id: string): Promise<void> {
   await unwrapEmpty(api.DELETE('/api/users/{id}', { params: { path: { id } } }))
   void queryClient.invalidateQueries({ queryKey: USERS })

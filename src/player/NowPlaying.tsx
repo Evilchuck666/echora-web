@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Cover } from '../components/Cover'
-import { FavouriteButton } from '../components/FavouriteButton'
+import { FavoriteButton } from '../components/FavoriteButton'
 import { next, previous, togglePlay } from './engine'
 import { CloseIcon, NextIcon, PauseIcon, PlayIcon, PreviousIcon } from './icons'
 import { closeNowPlaying, NOW_PLAYING_ID, useNowPlaying } from './now-playing'
@@ -11,7 +11,7 @@ import { selectCurrentTrack, selectHasNext, usePlayer } from './store'
 import { useDockedColumn, useFloatingPanelOpen } from './usePanels'
 
 /**
- * Now playing: the current track's cover in large, over a blur of its colours, with its title, artist and album, the
+ * Now playing: the current track's cover in large, over a blur of its colors, with its title, artist and album, the
  * heart and the "⋯" menu, and what comes next. It takes the place of the page (the header, the navigation, the
  * docked panels and the player bar stay), and follows the player from one track to the next. On narrow screens it
  * also has the controls the bar has no room for: the position, shuffle, previous and repeat.
@@ -82,7 +82,7 @@ function NowPlayingView() {
       // Over the page, between the header and the player bar, beside the navigation and the docked panels.
       className={`fixed top-14 bottom-20 left-0 z-9 overflow-hidden bg-neutral-950 lg:left-56 ${docked ? 'right-96' : 'right-0'}`}
     >
-      {/* The cover's colours, blurred, behind; it stays put while the view scrolls. */}
+      {/* The cover's colors, blurred, behind; it stays put while the view scrolls. */}
       {cover && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
           <img src={cover} alt="" className="h-full w-full scale-125 object-cover opacity-35 blur-3xl" />
@@ -120,7 +120,7 @@ function NowPlayingView() {
                 )}
               </p>
             </div>
-            <FavouriteButton kind="track" id={track.id} favourite={track.favourite} name={title} className="h-10 w-10 shrink-0" iconClassName="h-6 w-6" />
+            <FavoriteButton kind="track" id={track.id} favorite={track.favorite} name={title} className="h-10 w-10 shrink-0" iconClassName="h-6 w-6" />
             <QueueMenu name={title} tracks={() => [track]} track={track} className="shrink-0 pt-1" />
           </div>
 

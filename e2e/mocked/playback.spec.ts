@@ -144,7 +144,7 @@ test('with the data saver on, the API is asked to convert the next FLAC tracks a
   await expect.poll(() => api.transcodes.at(-1)?.tracks).toEqual(killer.slice(2))
   expect(api.transcodes.at(-1)?.device).toBe(device)
 
-  // Back to the original files: the list is cancelled, once.
+  // Back to the original files: the list is canceled, once.
   await player(page).getByRole('button', { name: 'Audio quality: Data saver' }).click()
   await page.getByRole('menuitemradio', { name: /Original/ }).click()
   await expect.poll(() => api.transcodes.at(-1)?.tracks).toEqual([])

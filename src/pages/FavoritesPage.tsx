@@ -7,68 +7,70 @@ import { Spinner } from '../components/Spinner'
 import { Tab, Tabs } from '../components/Tabs'
 import { TrackItem } from '../components/TrackItem'
 import { plural } from '../library/format'
-import { useFavouriteAlbums, useFavouriteArtists, useFavouriteTracks, type FavouriteKind } from '../library/favourites'
+import { useFavoriteAlbums, useFavoriteArtists, useFavoriteTracks, type FavoriteKind } from '../library/favorites'
 import { playQueue, togglePlay } from '../player/engine'
 import { PauseIcon, PlayIcon } from '../player/icons'
 import { usePlayer } from '../player/store'
 
 const GRID = 'grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6'
 
-/** The origin of a queue made of the favourite tracks. */
-const FAVOURITES = 'favourites'
+/** The origin of a queue made of the favorite tracks. */
+const FAVORITES = 'favorites'
 
 /** The last tab shown, kept in this browser. */
-const TAB_KEY = 'echora.favouritesTab'
+const TAB_KEY = 'echora.favoritesTab'
+/** The key before the app and the API moved to American spelling (2026-11-30), read until the new one is written. */
+const OLD_TAB_KEY = 'echora.favouritesTab'
 
-const TABS: Record<FavouriteKind, string> = { artist: 'artists', album: 'albums', track: 'tracks' }
+const TABS: Record<FavoriteKind, string> = { artist: 'artists', album: 'albums', track: 'tracks' }
 
-/** The tab /favourites opens on: the last one shown, else Artists, the first one. */
+/** The tab /favorites opens on: the last one shown, else Artists, the first one. */
 function rememberedTab(): string {
   try {
-    const tab = localStorage.getItem(TAB_KEY)
+    const tab = localStorage.getItem(TAB_KEY) ?? localStorage.getItem(OLD_TAB_KEY)
     return tab && Object.values(TABS).includes(tab) ? tab : TABS.artist
   } catch {
     return TABS.artist
   }
 }
 
-/** /favourites (the sidebar's link): to the tab shown last. */
-export function FavouritesRedirect() {
-  return <Navigate to={`/favourites/${rememberedTab()}`} replace />
+/** /favorites (the sidebar's link): to the tab shown last. */
+export function FavoritesRedirect() {
+  return <Navigate to={`/favorites/${rememberedTab()}`} replace />
 }
 
-/** The user's favourite artists, albums or tracks (one tab each, newest first). The tab shown is remembered. */
-export function FavouritesPage({ kind }: { kind: FavouriteKind }) {
+/** The user's favorite artists, albums or tracks (one tab each, newest first). The tab shown is remembered. */
+export function FavoritesPage({ kind }: { kind: FavoriteKind }) {
   useEffect(() => {
     try {
       localStorage.setItem(TAB_KEY, TABS[kind])
     } catch {
-      // No storage (a private window): /favourites opens on Artists.
+      // No storage (a private window): /favorites opens on Artists.
     }
   }, [kind])
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-6">
-      <h1 className="text-3xl font-semibold tracking-tight">Favourites</h1>
-      <Tabs label="Favourites">
+      <h1 className="text-3xl font-semibold tracking-tight">Favorites</h1>
+      <Tabs label="Favorites">
         {/* In the sidebar's order. */}
-        <Tab to="/favourites/artists">Artists</Tab>
-        <Tab to="/favourites/albums">Albums</Tab>
-        <Tab to="/favourites/tracks">Tracks</Tab>
+        <Tab to="/favorites/artists">Artists</Tab>
+        <Tab to="/favorites/albums">Albums</Tab>
+        <Tab to="/favorites/tracks">Tracks</Tab>
       </Tabs>
-      {kind === 'track' ? <FavouriteTracks /> : kind === 'album' ? <FavouriteAlbums /> : <FavouriteArtists />}
+      {kind === 'track' ? <FavoriteTracks /> : kind === 'album' ? <FavoriteAlbums /> : <FavoriteArtists />}
     </main>
   )
 }
 
-function FavouriteTracks() {
-  const tracks = useFavouriteTracks()
+function FavoriteTracks() {
+  const tracks = useFavoriteTracks()
   const members = tracks.data?.pages.flatMap((page) => page.member) ?? []
   const total = tracks.data?.pages[0]?.totalItems
-  const isCurrent = usePlayer((state) => state.origin === FAVOURITES && state.index >= 0)
+  const isCurrent = usePlayer((state) => state.origin === FAVORITES && state.index >= 0)
   const playing = usePlayer((state) => state.playing) && isCurrent
 
-  /** Every favourite track, loading the pages not shown yet. */
+  /** Every favorite track, loading the pages not shown yet. */
   async function allTracks() {
     if (!tracks.hasNextPage) {
       return members
@@ -80,15 +82,15 @@ function FavouriteTracks() {
     return result.data?.pages.flatMap((page) => page.member) ?? members
   }
 
-  /** Queues every favourite and plays from the given one: the first, or a random one when shuffle is on. */
+  /** Queues every favorite and plays from the given one: the first, or a random one when shuffle is on. */
   async function playFrom(index?: number) {
-    playQueue(await allTracks(), { startIndex: index, origin: FAVOURITES })
+    playQueue(await allTracks(), { startIndex: index, origin: FAVORITES })
   }
 
   return (
     <List
       query={tracks}
-      empty="No favourite tracks yet: press the heart of a track to keep it here."
+      empty="No favorite tracks yet: press the heart of a track to keep it here."
       header={
         <div className="mb-4 flex items-center gap-4">
           <button
@@ -115,12 +117,12 @@ function FavouriteTracks() {
   )
 }
 
-function FavouriteAlbums() {
-  const albums = useFavouriteAlbums()
+function FavoriteAlbums() {
+  const albums = useFavoriteAlbums()
   const members = albums.data?.pages.flatMap((page) => page.member) ?? []
 
   return (
-    <List query={albums} empty="No favourite albums yet: press the heart on an album's page to keep it here." count={members.length}>
+    <List query={albums} empty="No favorite albums yet: press the heart on an album's page to keep it here." count={members.length}>
       <ul className={GRID}>
         {members.map((album) => (
           <li key={album.id}>
@@ -132,12 +134,12 @@ function FavouriteAlbums() {
   )
 }
 
-function FavouriteArtists() {
-  const artists = useFavouriteArtists()
+function FavoriteArtists() {
+  const artists = useFavoriteArtists()
   const members = artists.data?.pages.flatMap((page) => page.member) ?? []
 
   return (
-    <List query={artists} empty="No favourite artists yet: press the heart on an artist's page to keep them here." count={members.length}>
+    <List query={artists} empty="No favorite artists yet: press the heart on an artist's page to keep them here." count={members.length}>
       <ul className={GRID}>
         {members.map((artist) => (
           <li key={artist.id}>
@@ -163,7 +165,7 @@ interface ListProps {
   children: ReactNode
 }
 
-/** A list of favourites as it loads: spinner, error, empty message, or the items and more as they are scrolled to. */
+/** A list of favorites as it loads: spinner, error, empty message, or the items and more as they are scrolled to. */
 function List({ query, empty, header, count, children }: ListProps) {
   if (query.isPending) {
     return (

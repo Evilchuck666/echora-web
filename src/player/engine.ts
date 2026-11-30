@@ -708,7 +708,7 @@ function onEnded(): void {
   }
 }
 
-// Store → audio elements: the volume, remembered between visits, levelled by each track's ReplayGain (replaygain.ts):
+// Store → audio elements: the volume, remembered between visits, leveled by each track's ReplayGain (replaygain.ts):
 // the playing element at the current track's level, the spare at the level of the track it preloads.
 function applyVolume(): void {
   const { volume, muted, queue, index } = getState()
