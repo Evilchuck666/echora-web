@@ -10,11 +10,11 @@
 [![License](https://img.shields.io/badge/license-GPLv3-green)](LICENSE)
 [![Build and tests](https://github.com/Evilchuck666/echora-web/actions/workflows/ci.yaml/badge.svg?branch=main)](https://github.com/Evilchuck666/echora-web/actions/workflows/ci.yaml)
 
-**Your own music streaming service, in your browser.**
+**Your music, in your browser.**
 
 Echora is a self-hosted music streaming service. This repository is its web client: a single-page app to browse your library and play your music from any browser, served by your own [Echora](https://github.com/Evilchuck666/Echora) server.
 
-> 🚧 **Status:** Echora Web is in early development. The [Echora API](https://github.com/Evilchuck666/Echora) is ready, and signing in, browsing and searching the library, playing it with a queue you control, reading the lyrics, playlists and favourites work.
+> 🚧 **Status:** Echora Web is in early development. The [Echora API](https://github.com/Evilchuck666/Echora) is ready, and signing in, browsing and searching the library, playing it with a queue you control, reading the lyrics, playlists and favorites work.
 
 🌐 **Website:** https://evilchuck666.github.io/echora-web/
 
@@ -32,7 +32,7 @@ The rules of the service (what a library contains, who can listen to it, how tra
 - **Your queue, your way**: on a large screen the queue (and the lyrics, if you like) stays in a column next to the page; elsewhere it opens over it. See what plays next, jump to a track, remove it or drag it elsewhere (also by touch or keyboard). Any track or album can play next or join the end of the queue, without replacing it. When you like what is queued, save it as a playlist.
 - **Read along**: open the lyrics of the track that is playing (from its tags), and they follow the player from one track to the next.
 - **Playlists**: make as many as you like from the sidebar or while adding to one, and drag them into your own order (the same on every device); add a track or a whole album from its "⋯" menu (repeats welcome), drag the tracks into order, play, rename, delete. Each account has its own.
-- **Favourites**: a heart on every track, album and artist keeps them in your favourites, with a page of their own (tracks you can play at once, albums, artists). Each account has its own.
+- **Favorites**: a heart on every track, album and artist keeps them in your favorites, with a page of their own (tracks you can play at once, albums, artists). Each account has its own.
 - **Search everything at once**: one field in the header finds artists, albums and tracks, every word in any order, ignoring accents (`motorhead` finds Motörhead). Press `/` to jump to it.
 
 ## 🚀 Getting started
