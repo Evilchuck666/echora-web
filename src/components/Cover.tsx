@@ -1,22 +1,22 @@
-import { useState } from 'react'
+import { useRenewingCover } from '../library/covers'
 
 interface CoverProps {
   /** The album's signed `coverUrl`, used as is; `null` when the album has no cover. */
   url: string | null | undefined
+  /**
+   * The album's id: when the URL fails to load (it expired, e.g. in a queue kept from an earlier visit), the album is
+   * asked for its current cover (see useRenewingCover). Without it, a failed cover shows the placeholder.
+   */
+  albumId?: string
   alt: string
   className?: string
 }
 
-/** An album cover, or a placeholder when there is none or it fails to load (e.g. its signature expired). */
-export function Cover({ url, alt, className = '' }: CoverProps) {
-  // Keyed by URL, so a new URL gets a fresh attempt after a failed one.
-  return <CoverImage key={url ?? 'none'} url={url} alt={alt} className={className} />
-}
+/** An album cover, or a placeholder when there is none or it fails to load. */
+export function Cover({ url, albumId, alt, className = '' }: CoverProps) {
+  const { src, onError } = useRenewingCover(albumId, url)
 
-function CoverImage({ url, alt, className }: CoverProps) {
-  const [failed, setFailed] = useState(false)
-
-  if (!url || failed) {
+  if (!src) {
     return (
       <div
         role="img"
@@ -32,11 +32,13 @@ function CoverImage({ url, alt, className }: CoverProps) {
 
   return (
     <img
-      src={url}
+      // A new element for a new URL: the old one's failure doesn't carry over.
+      key={src}
+      src={src}
       alt={alt}
       loading="lazy"
       decoding="async"
-      onError={() => setFailed(true)}
+      onError={() => onError(src)}
       className={`aspect-square bg-neutral-800 object-cover ${className}`}
     />
   )

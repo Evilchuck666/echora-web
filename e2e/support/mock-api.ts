@@ -109,6 +109,8 @@ export class MockApi {
 
   /** The next stream requests answer 401, as an expired signed URL does. */
   expiredStreams = 0
+  /** Covers are signed already expired, as in a queue kept from a visit days ago (the API's last a day or two). */
+  expiredCovers = false
   /** The next refresh is carried out, but its response never reaches the page (as when the network drops). */
   loseNextRefreshResponse = false
 
@@ -246,7 +248,7 @@ export class MockApi {
       '@type': 'Artist',
       id: artist.id,
       name: artist.name,
-      ...(artist.image ? { coverUrl: this.signed(`/api/artists/${artist.id}/cover`) } : {}),
+      ...(artist.image ? { coverUrl: this.signedCover(`/api/artists/${artist.id}/cover`) } : {}),
       favorite: this.favorites.artist.includes(artist.id),
     }
   }
@@ -259,7 +261,7 @@ export class MockApi {
       id: album.id,
       title: album.title,
       year: album.year,
-      ...(album.cover ? { coverUrl: this.signed(`/api/albums/${album.id}/cover`) } : {}),
+      ...(album.cover ? { coverUrl: this.signedCover(`/api/albums/${album.id}/cover`) } : {}),
       favorite: this.favorites.album.includes(album.id),
       addedAt: album.addedAt,
       ...(withArtist ? { artist: { '@id': `/api/artists/${artist.id}`, '@type': 'Artist', id: artist.id, name: artist.name } } : {}),
@@ -317,7 +319,7 @@ export class MockApi {
       position: this.playlists.indexOf(playlist),
       trackCount: tracks.length,
       durationMs: tracks.length * TRACK_SECONDS * 1000,
-      covers: albums.filter((a) => a.cover).slice(0, 4).map((a) => this.signed(`/api/albums/${a.id}/cover`)),
+      covers: albums.filter((a) => a.cover).slice(0, 4).map((a) => this.signedCover(`/api/albums/${a.id}/cover`)),
     }
   }
 
@@ -343,6 +345,10 @@ export class MockApi {
       username: user.username,
       admin: user.admin,
     }
+  }
+
+  private signedCover(path: string): string {
+    return this.expiredCovers ? `${API}${path}?_expiration=${Math.floor(Date.now() / 1000) - 86_400}&_hash=mock-signature` : this.signed(path)
   }
 
   private signed(path: string): string {
@@ -454,6 +460,10 @@ export class MockApi {
     }
     match = /^\/api\/(albums|artists)\/([^/]+)\/cover$/.exec(path)
     if (match) {
+      // As the API: a signed URL past its expiration is refused.
+      if (Number(url.searchParams.get('_expiration')) < Date.now() / 1000) {
+        return route.fulfill({ status: 401, headers: cors, contentType: 'application/json', body: '{"code":401,"message":"Expired"}' })
+      }
       const hue = (parseInt(match[2].slice(-4), 16) * 47) % 360
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="300" height="300" fill="hsl(${hue} 60% 45%)"/></svg>`
       return route.fulfill({ status: 200, headers: cors, contentType: 'image/svg+xml', body: svg })

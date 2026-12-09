@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Cover } from '../components/Cover'
+import { useRenewingCover } from '../library/covers'
 import { FavoriteButton } from '../components/FavoriteButton'
 import { next, previous, togglePlay } from './engine'
 import { CloseIcon, NextIcon, PauseIcon, PlayIcon, PreviousIcon } from './icons'
@@ -48,6 +49,8 @@ function NowPlayingView() {
   const closeButton = useRef<HTMLButtonElement>(null)
   const title = track.title ?? 'Unknown track'
   const cover = track.album?.coverUrl
+  // The blur behind renews an expired cover as the large one does (a queue kept from an earlier visit).
+  const background = useRenewingCover(track.album?.id, cover)
 
   useEffect(() => {
     // Into the view; back to the cover in the bar that opened it once it closes.
@@ -83,9 +86,15 @@ function NowPlayingView() {
       className={`fixed top-14 bottom-20 left-0 z-9 overflow-hidden bg-neutral-950 lg:left-56 ${docked ? 'right-96' : 'right-0'}`}
     >
       {/* The cover's colors, blurred, behind; it stays put while the view scrolls. */}
-      {cover && (
+      {background.src && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          <img src={cover} alt="" className="h-full w-full scale-125 object-cover opacity-35 blur-3xl" />
+          <img
+            key={background.src}
+            src={background.src}
+            alt=""
+            onError={() => background.onError(background.src!)}
+            className="h-full w-full scale-125 object-cover opacity-35 blur-3xl"
+          />
           <div className="absolute inset-0 bg-linear-to-b from-neutral-950/20 via-neutral-950/60 to-neutral-950" />
         </div>
       )}
@@ -101,7 +110,7 @@ function NowPlayingView() {
 
       <div className="absolute inset-0 overflow-y-auto overscroll-contain">
         <div className="relative mx-auto flex min-h-full w-full max-w-xl flex-col justify-center gap-6 px-6 py-10">
-          <Cover url={cover} alt={`Cover of ${track.album?.title ?? title}`} className="mx-auto w-full max-w-[min(100%,52svh)] rounded-lg shadow-2xl shadow-black/60" />
+          <Cover url={cover} albumId={track.album?.id} alt={`Cover of ${track.album?.title ?? title}`} className="mx-auto w-full max-w-[min(100%,52svh)] rounded-lg shadow-2xl shadow-black/60" />
 
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">

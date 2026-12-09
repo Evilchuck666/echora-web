@@ -89,7 +89,7 @@ export function PlayerBar() {
               title={track ? (nowPlayingOpen ? 'Close Now playing' : 'Open Now playing') : undefined}
               className="group relative shrink-0 rounded disabled:cursor-default"
             >
-              <Cover url={track?.album?.coverUrl} alt="" className="w-12 rounded" />
+              <Cover url={track?.album?.coverUrl} albumId={track?.album?.id} alt="" className="w-12 rounded" />
               {track && (
                 <span className="absolute inset-0 hidden items-center justify-center rounded bg-black/50 group-hover:flex group-focus-visible:flex">
                   <ExpandIcon className={`h-5 w-5 ${nowPlayingOpen ? 'rotate-180' : ''}`} />

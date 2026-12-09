@@ -227,3 +227,33 @@ test('the queue is saved as a playlist: the current track and the ones to come, 
   const titles = api.playlists[0].items.map((item) => api.tracks.find((t) => t.id === item.trackId)!.title)
   expect(titles).toEqual(['Be My Lover', 'Halo of Flies'])
 })
+
+test("covers that expired since the queue was made (a queue kept from days ago) are renewed, once per album", async ({ page, api }) => {
+  // The whole library queued, with covers that have expired since: kept, and brought back by a visit.
+  api.expiredCovers = true
+  await player(page).getByRole('button', { name: 'Play', exact: true }).click()
+  await expect(nowPlaying(page)).toHaveText('Starlight')
+  await player(page).getByRole('button', { name: 'Pause' }).click()
+  api.expiredCovers = false
+  await page.reload()
+  const before = api.requests.length
+  await openQueue(page)
+
+  const cover = (title: string) => queuePanel(page).getByRole('button', { name: `Play ${title}`, exact: true }).locator('img')
+  await expect(cover('Breaker')).toHaveJSProperty('naturalWidth', 300)
+  await expect(cover('London Leatherboys')).toHaveJSProperty('naturalWidth', 300)
+  await expect(player(page).locator('img').first()).toHaveJSProperty('naturalWidth', 300)
+  const expiration = Number(new URL((await cover('Breaker').getAttribute('src'))!).searchParams.get('_expiration'))
+  expect(expiration).toBeGreaterThan(Date.now() / 1000)
+  // Ace of Spades has no cover: the placeholder, and nothing asked.
+  const aceOfSpades = queuePanel(page).getByRole('button', { name: 'Play Ace of Spades', exact: true })
+  await aceOfSpades.scrollIntoViewIfNeeded()
+  await expect(aceOfSpades.getByRole('img')).toBeVisible()
+  await expect(cover('Ace of Spades')).toHaveCount(0)
+
+  // Each album asked for once, however many rows show it.
+  const asked = api.requests.slice(before).filter((request) => /^GET \/api\/albums\/[^/?]+$/.test(request))
+  expect(asked.length).toBeGreaterThan(0)
+  expect(asked.length).toBe(new Set(asked).size)
+  expect(asked).not.toContain(`GET /api/albums/${api.albumTitled('Ace of Spades').id}`)
+})

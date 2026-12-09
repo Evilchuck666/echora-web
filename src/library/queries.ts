@@ -70,10 +70,12 @@ export function useTracks() {
   })
 }
 
-export function useAlbum(id: string) {
+/** An album. `enabled: false` waits (a cover that may never need renewing, see covers.ts). */
+export function useAlbum(id: string, { enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: ['album', id],
     queryFn: () => unwrap(api.GET('/api/albums/{id}', { params: { path: { id } } })),
+    enabled,
   })
 }
 

@@ -208,7 +208,7 @@ function QueueRow({ entry }: { entry: QueueEntry }) {
 function TrackSummary({ track, current = false }: { track: PlayerTrack; current?: boolean }) {
   return (
     <>
-      <Cover url={track.album?.coverUrl} alt="" className="w-10 shrink-0 rounded" />
+      <Cover url={track.album?.coverUrl} albumId={track.album?.id} alt="" className="w-10 shrink-0 rounded" />
       <span className="min-w-0 flex-1">
         <span className={`block truncate ${current ? 'text-violet-300' : ''}`}>{track.title}</span>
         <span className="block truncate text-sm text-neutral-400">{track.artist?.name}</span>
