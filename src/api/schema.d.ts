@@ -272,6 +272,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/genres": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The genres of the library, by name
+         * @description Every genre the tracks of the library are tagged with, at once (not paginated). Tracks without a genre form none. Filter artists, albums and tracks by one with their `genre` parameter.
+         */
+        get: operations["api_genres_get_collection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/genres/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One genre of the library
+         * @description 404 when no track has it.
+         */
+        get: operations["api_genres_name_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/library/scan": {
         parameters: {
             query?: never;
@@ -281,7 +321,7 @@ export interface paths {
         };
         /**
          * The latest library scan: queued, running, or its report (administrators only)
-         * @description Ask again while `status` is `queued` or `running`. While running, `phase` (listing, files, covers, artist_images, in this order), `phaseDone` and `phaseTotal` tell how far it got, updated every second at most. Once `finished`, the counts say what changed; `failures` lists the files that could not be read.
+         * @description Ask again while `status` is `queued` or `running`. While running, `phase` (listing, files, covers, artist_images, in this order), `phaseDone` and `phaseTotal` tell how far it got, updated every second at most. Once `finished`, the counts say what changed; `failures` lists the files that could not be read. A scan whose process stopped halfway (the server or its worker stopped, or ran out of memory) is shown `failed`, with an `error`.
          */
         get: operations["api_libraryscan_get"];
         put?: never;
@@ -1325,6 +1365,36 @@ export interface components {
             readonly type?: string;
             readonly description?: string | null;
         };
+        /**
+         * @description A genre of the library, as the tags of its tracks name it (docs/decisions/0024), with how many artists, albums and
+         *     tracks it has and a few covers of its albums.
+         */
+        "Genre-genre.read": {
+            /** @description The genre, exactly as the tags write it */
+            name?: string;
+            /** @description How many artists have albums of the genre (album artists, as the albumArtist filter of tracks) */
+            artistCount?: number;
+            /** @description How many albums have tracks of the genre */
+            albumCount?: number;
+            /** @description How many tracks are of the genre */
+            trackCount?: number;
+            covers?: string[];
+        };
+        /**
+         * @description A genre of the library, as the tags of its tracks name it (docs/decisions/0024), with how many artists, albums and
+         *     tracks it has and a few covers of its albums.
+         */
+        "Genre.jsonld-genre.read": components["schemas"]["HydraItemBaseSchema"] & {
+            /** @description The genre, exactly as the tags write it */
+            name?: string;
+            /** @description How many artists have albums of the genre (album artists, as the albumArtist filter of tracks) */
+            artistCount?: number;
+            /** @description How many albums have tracks of the genre */
+            albumCount?: number;
+            /** @description How many tracks are of the genre */
+            trackCount?: number;
+            covers?: string[];
+        };
         HydraCollectionBaseSchema: components["schemas"]["HydraCollectionBaseSchemaNoPagination"] & {
             /**
              * @example {
@@ -2299,6 +2369,8 @@ export interface operations {
                 year?: string;
                 /** @description Release year */
                 "year[]"?: string[];
+                /** @description Genre, exact (see GET /api/genres): the albums with tracks of it */
+                genre?: string;
             };
             header?: never;
             path?: never;
@@ -2637,6 +2709,8 @@ export interface operations {
                 name?: string;
                 /** @description Part of the artist name, case-insensitive */
                 "name[]"?: string[];
+                /** @description Genre, exact (see GET /api/genres): the artists with albums of it (their own albums, not appearances on others') */
+                genre?: string;
             };
             header?: never;
             path?: never;
@@ -2934,6 +3008,64 @@ export interface operations {
                         member: components["schemas"]["Artist.jsonld-artist.read"][];
                     };
                     "application/json": components["schemas"]["Artist-artist.read"][];
+                };
+            };
+        };
+    };
+    api_genres_get_collection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Genre collection */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["HydraCollectionBaseSchemaNoPagination"] & {
+                        member: components["schemas"]["Genre.jsonld-genre.read"][];
+                    };
+                    "application/json": components["schemas"]["Genre-genre.read"][];
+                };
+            };
+        };
+    };
+    api_genres_name_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Genre identifier */
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Genre resource */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Genre.jsonld-genre.read"];
+                    "application/json": components["schemas"]["Genre-genre.read"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
                 };
             };
         };

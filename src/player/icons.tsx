@@ -185,3 +185,10 @@ export const RecentIcon = ({ className }: IconProps) => (
     <path d="M10 2.5 11.9 8.1 17.5 10 11.9 11.9 10 17.5 8.1 11.9 2.5 10 8.1 8.1 10 2.5Zm8 11 .95 2.55L21.5 17l-2.55.95L18 20.5l-.95-2.55L14.5 17l2.55-.95L18 13.5Z" />
   </svg>
 )
+
+/** A tag: the genres. */
+export const GenresIcon = ({ className }: IconProps) => (
+  <svg {...base(className)}>
+    <path d="M3 3h8.4l9.3 9.3a1.5 1.5 0 0 1 0 2.1l-6.3 6.3a1.5 1.5 0 0 1-2.1 0L3 11.4V3Zm2 2v5.6l8.35 8.35 5.6-5.6L10.6 5H5Zm2.75 1.25a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z" />
+  </svg>
+)

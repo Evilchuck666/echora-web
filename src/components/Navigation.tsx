@@ -16,7 +16,7 @@ import { useState, type ReactNode } from 'react'
 import { NavLink, useNavigate } from 'react-router'
 import { createPlaylist, movePlaylist, usePlaylists } from '../library/playlists'
 import type { Playlist } from '../library/types'
-import { AlbumsIcon, ArtistsIcon, RecentIcon, DragHandleIcon, HeartIcon, HistoryIcon, PlaylistIcon, PlusIcon, TracksIcon } from '../player/icons'
+import { AlbumsIcon, ArtistsIcon, RecentIcon, DragHandleIcon, GenresIcon, HeartIcon, HistoryIcon, PlaylistIcon, PlusIcon, TracksIcon } from '../player/icons'
 import { showToast } from './toast'
 import { InfiniteScrollTrigger } from './InfiniteScrollTrigger'
 import { PlaylistNameDialog } from './PlaylistDialogs'
@@ -57,6 +57,9 @@ export function Navigation() {
           </NavItem>
           <NavItem to="/albums" end icon={<AlbumsIcon />}>
             Albums
+          </NavItem>
+          <NavItem to="/genres" end icon={<GenresIcon />}>
+            Genres
           </NavItem>
           <NavItem to="/tracks" end icon={<TracksIcon />}>
             Tracks

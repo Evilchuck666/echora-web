@@ -44,6 +44,7 @@ function slim(track: PlayerTrack): PlayerTrack {
     title: track.title,
     durationMs: track.durationMs,
     format: track.format,
+    genre: track.genre,
     hasLyrics: track.hasLyrics,
     replayGain: track.replayGain,
     favorite: track.favorite,

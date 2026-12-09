@@ -1,5 +1,5 @@
 import { showToast } from '../components/toast'
-import { fetchTracksPage, nextPage, pageNumber } from '../library/queries'
+import { fetchTracksPage, nextPage, pageNumber, type TrackFilter } from '../library/queries'
 import { extendQueue, playQueue } from './engine'
 import { usePlayer, type PlayerTrack } from './store'
 
@@ -15,37 +15,50 @@ let run = 0
  * (a random one with shuffle) and the other pages join the queue meanwhile, so a large library doesn't keep it
  * waiting. Starting another queue stops the loading.
  */
-export async function playLibrary(): Promise<void> {
+export function playLibrary(): Promise<void> {
+  return playEveryPage({}, LIBRARY, { empty: 'The library is empty.', failed: "Couldn't load the whole library." })
+}
+
+/** The origin of a queue made of every track of a genre. */
+export const genreOrigin = (name: string) => `genre:${name}`
+
+/** Plays every track of a genre, in the order of the library or shuffled, as playLibrary() plays the library. */
+export function playGenre(name: string): Promise<void> {
+  return playEveryPage({ genre: name }, genreOrigin(name), { empty: `No tracks of ${name}.`, failed: `Couldn't load every track of ${name}.` })
+}
+
+/** Plays every page of tracks of a filter (none for the library), starting with one and adding the others meanwhile. */
+async function playEveryPage(filter: TrackFilter, origin: string, messages: { empty: string; failed: string }): Promise<void> {
   const current = ++run
   try {
-    const first = await fetchTracksPage(1)
+    const first = await fetchTracksPage(1, filter)
     if (current !== run) {
       return
     }
     if (first.member.length === 0) {
-      showToast('The library is empty.')
+      showToast(messages.empty)
       return
     }
     const lastPage = pageNumber(first.view?.last) ?? 1
     const startPage = usePlayer.getState().shuffle ? 1 + Math.floor(Math.random() * lastPage) : 1
-    const start = startPage === 1 ? first : await fetchTracksPage(startPage)
+    const start = startPage === 1 ? first : await fetchTracksPage(startPage, filter)
     if (current !== run) {
       return
     }
-    playQueue(start.member, { origin: LIBRARY })
+    playQueue(start.member, { origin })
 
     for (let page = 1; page <= lastPage; page++) {
       if (page === startPage) {
         continue
       }
-      const result = page === 1 ? first : await fetchTracksPage(page)
-      if (current !== run || !extendQueue(result.member, LIBRARY)) {
+      const result = page === 1 ? first : await fetchTracksPage(page, filter)
+      if (current !== run || !extendQueue(result.member, origin)) {
         return
       }
     }
   } catch {
     if (current === run) {
-      showToast("Couldn't load the whole library.")
+      showToast(messages.failed)
     }
   }
 }

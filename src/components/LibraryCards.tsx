@@ -1,10 +1,12 @@
 import { Link } from 'react-router'
-import { albumIri, fetchAllTracks } from '../library/queries'
+import { plural } from '../library/format'
+import { albumIri, fetchAllTracks, genrePath } from '../library/queries'
 import { QueueMenu } from '../player/QueueMenu'
 import { ArtistImage } from './ArtistImage'
 import { FavoriteButton } from './FavoriteButton'
 import { ON_HOVER } from './TrackItem'
 import { Cover } from './Cover'
+import { CoverMosaic } from './CoverMosaic'
 
 // Typed by the fields they show, so artists and albums from the lists and from the search both fit.
 
@@ -93,5 +95,29 @@ export function AlbumCard({ album, showArtist = false }: { album: AlbumSummary; 
         </div>
       )}
     </div>
+  )
+}
+
+interface GenreSummary {
+  name?: string
+  artistCount?: number
+  albumCount?: number
+  covers?: string[]
+}
+
+/** A genre: a mosaic of covers of its albums, its name and how many artists and albums it has, linking to it. */
+export function GenreCard({ genre }: { genre: GenreSummary }) {
+  const name = genre.name ?? ''
+
+  return (
+    <Link to={genrePath(name)} className="group block">
+      <CoverMosaic covers={genre.covers ?? []} className="w-full group-hover:opacity-80" />
+      <p className="mt-2 truncate font-medium group-hover:text-violet-300" title={name}>
+        {name}
+      </p>
+      <p className="truncate text-sm text-neutral-400">
+        {plural(genre.artistCount ?? 0, 'artist')} · {plural(genre.albumCount ?? 0, 'album')}
+      </p>
+    </Link>
   )
 }

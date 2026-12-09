@@ -25,7 +25,7 @@ test.describe('browsing', () => {
 
     await page.getByRole('link', { name: /Balls to the Wall/ }).click()
     await expect(page.getByRole('heading', { name: 'Balls to the Wall' })).toBeVisible()
-    await expect(page.getByRole('main').locator('header')).toContainText('Accept · 1983 · 6 tracks · 1:12')
+    await expect(page.getByRole('main').locator('header')).toContainText('Accept · 1983 · Heavy Metal · 6 tracks · 1:12')
     await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(6)
     await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link')).toHaveText(['Artists', 'Accept'])
 

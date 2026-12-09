@@ -78,6 +78,8 @@ interface MockTrack {
   title: string
   trackNumber: number
   hasLyrics: boolean
+  /** The genre tag: one per artist here, as in the owner's library. */
+  genre: string | null
 }
 
 export interface MockApiOptions {
@@ -213,16 +215,17 @@ export class MockApi {
   // --- Data ----------------------------------------------------------------------------------------------------------
 
   private addLibrary(): void {
-    const library: [string, boolean, [string, number | null, boolean, string[]][]][] = [
-      ['Accept', true, [
+    // Name, image, genre (a name with a slash too, as tags often have), albums.
+    const library: [string, boolean, string, [string, number | null, boolean, string[]][]][] = [
+      ['Accept', true, 'Heavy Metal', [
         ['Breaker', 1981, true, ['Starlight', 'Breaker', 'Run If You Can']],
         ['Balls to the Wall', 1983, true, ['Balls to the Wall', 'London Leatherboys', 'Fight It Back', 'Head Over Heels', 'Losing More Than You\'ve Ever Had', 'Love Child']],
       ]],
-      ['Alice Cooper', true, [['Killer', 1971, true, ['Under My Wheels', 'Be My Lover', 'Halo of Flies']]]],
-      ['Motörhead', false, [['Ace of Spades', 1980, false, ['Ace of Spades', 'Love Me Like a Reptile']]]],
+      ['Alice Cooper', true, 'Hard Rock/Shock Rock', [['Killer', 1971, true, ['Under My Wheels', 'Be My Lover', 'Halo of Flies']]]],
+      ['Motörhead', false, 'Heavy Metal', [['Ace of Spades', 1980, false, ['Ace of Spades', 'Love Me Like a Reptile']]]],
     ]
     let n = 1
-    for (const [name, image, albums] of library) {
+    for (const [name, image, genre, albums] of library) {
       const artist = { id: id(n++), name, image }
       this.artists.push(artist)
       for (const [title, year, cover, titles] of albums) {
@@ -230,7 +233,7 @@ export class MockApi {
         const album = { id: id(n++), artistId: artist.id, title, year, cover, addedAt }
         this.albums.push(album)
         titles.forEach((trackTitle, index) => {
-          this.tracks.push({ id: id(n++), albumId: album.id, artistId: artist.id, title: trackTitle, trackNumber: index + 1, hasLyrics: index % 2 === 0 })
+          this.tracks.push({ id: id(n++), albumId: album.id, artistId: artist.id, title: trackTitle, trackNumber: index + 1, hasLyrics: index % 2 === 0, genre })
         })
       }
     }
@@ -283,6 +286,7 @@ export class MockApi {
       trackNumber: track.trackNumber,
       discNumber: 1,
       durationMs: TRACK_SECONDS * 1000,
+      genre: track.genre,
       format: 'wav',
       mimeType: 'audio/wav',
       fileSize: WAV.length,
@@ -321,6 +325,36 @@ export class MockApi {
       durationMs: tracks.length * TRACK_SECONDS * 1000,
       covers: albums.filter((a) => a.cover).slice(0, 4).map((a) => this.signedCover(`/api/albums/${a.id}/cover`)),
     }
+  }
+
+  /** The genres, as GET /api/genres: by name, with counts and covers from several artists (the API's 0024). */
+  private genresJson(name?: string) {
+    const names = [...new Set(this.tracks.flatMap((t) => (t.genre ? [t.genre] : [])))].filter((genre) => name === undefined || genre === name).sort()
+    return names.map((genre) => {
+      const tracks = this.tracks.filter((t) => t.genre === genre)
+      const albums = [...new Set(tracks.map((t) => t.albumId))].map((albumId) => this.albums.find((a) => a.id === albumId)!)
+      const artistIds = [...new Set(albums.map((a) => a.artistId))]
+      // The first album of each artist (the one with most albums first), then their second ones.
+      const withCover = albums.filter((a) => a.cover)
+      const rank = (album: MockAlbum) => withCover.filter((a) => a.artistId === album.artistId && (a.year ?? 0) < (album.year ?? 0)).length
+      const count = (album: MockAlbum) => withCover.filter((a) => a.artistId === album.artistId).length
+      const covers = withCover.sort((a, b) => rank(a) - rank(b) || count(b) - count(a)).slice(0, 4)
+      return {
+        // The API keeps a slash as it is in the IRI, and encodes the rest.
+        '@id': `/api/genres/${genre.split('/').map(encodeURIComponent).join('/')}`,
+        '@type': 'Genre',
+        name: genre,
+        artistCount: artistIds.length,
+        albumCount: albums.length,
+        trackCount: tracks.length,
+        covers: covers.map((a) => this.signedCover(`/api/albums/${a.id}/cover`)),
+      }
+    })
+  }
+
+  /** Whether an album has a track of the genre (the `genre` filter of albums and, through their own albums, artists). */
+  private albumIsOf(album: MockAlbum, genre: string | null): boolean {
+    return genre === null || this.tracks.some((t) => t.albumId === album.id && t.genre === genre)
   }
 
   private itemJson(item: { id: string; trackId: string }, position: number) {
@@ -611,7 +645,18 @@ export class MockApi {
         this.failures.set(page, remaining - 1)
         return reply(500, { '@type': 'Error', title: 'An error occurred', detail: 'Simulated failure', status: 500 })
       }
-      return reply(200, this.collection('/api/artists', this.artists.map((a) => this.artistJson(a)), page))
+      const genre = url.searchParams.get('genre')
+      const artists = this.artists.filter((artist) => genre === null || this.albums.some((a) => a.artistId === artist.id && this.albumIsOf(a, genre)))
+      return reply(200, this.collection(`/api/artists${genre === null ? '' : `?genre=${encodeURIComponent(genre)}`}`, artists.map((a) => this.artistJson(a)), page))
+    }
+    if (path === '/api/genres') {
+      const genres = this.genresJson()
+      return reply(200, { '@id': '/api/genres', '@type': 'Collection', totalItems: genres.length, member: genres })
+    }
+    if (path.startsWith('/api/genres/')) {
+      // A name with a slash comes as it is or encoded (%2F).
+      const genre = this.genresJson(decodeURIComponent(path.slice('/api/genres/'.length)))[0]
+      return genre ? reply(200, genre) : notFound()
     }
     if ((match = /^\/api\/artists\/([^/]+)$/.exec(path))) {
       const artist = this.artists.find((a) => a.id === match![1])
@@ -623,12 +668,14 @@ export class MockApi {
     }
     if (path === '/api/albums') {
       const artistId = url.searchParams.get('artist')?.split('/').pop()
+      const genre = url.searchParams.get('genre')
       const artistName = (album: MockAlbum) => this.artists.find((a) => a.id === album.artistId)!.name
       // As the API sorts them: album artist by name, then year and title (by year for one artist).
       const albums = this.albums
-        .filter((a) => !artistId || a.artistId === artistId)
+        .filter((a) => (!artistId || a.artistId === artistId) && this.albumIsOf(a, genre))
         .sort((a, b) => artistName(a).localeCompare(artistName(b)) || (a.year ?? 0) - (b.year ?? 0) || a.title.localeCompare(b.title))
-      return reply(200, this.collection(`/api/albums${artistId ? `?artist=${encodeURIComponent(`/api/artists/${artistId}`)}` : ''}`, albums.map((a) => this.albumJson(a)), page))
+      const filter = [...url.searchParams].filter(([name]) => name !== 'page').map(([name, value]) => `${name}=${encodeURIComponent(value)}`).join('&')
+      return reply(200, this.collection(`/api/albums${filter ? `?${filter}` : ''}`, albums.map((a) => this.albumJson(a)), page))
     }
     if ((match = /^\/api\/albums\/([^/]+)$/.exec(path))) {
       const album = this.albums.find((a) => a.id === match![1])
@@ -637,11 +684,12 @@ export class MockApi {
     if (path === '/api/tracks') {
       const albumId = url.searchParams.get('album')?.split('/').pop()
       const albumArtistId = url.searchParams.get('albumArtist')?.split('/').pop()
+      const genre = url.searchParams.get('genre')
       const albumOf = (t: MockTrack) => this.albums.find((a) => a.id === t.albumId)!
       const artistOf = (t: MockTrack) => this.artists.find((a) => a.id === albumOf(t).artistId)!.name
       // As the API sorts them: album artist by name, album by year and title, then track number.
       const tracks = this.tracks
-        .filter((t) => (!albumId || t.albumId === albumId) && (!albumArtistId || albumOf(t).artistId === albumArtistId))
+        .filter((t) => (!albumId || t.albumId === albumId) && (!albumArtistId || albumOf(t).artistId === albumArtistId) && (genre === null || t.genre === genre))
         .sort(
           (a, b) =>
             artistOf(a).localeCompare(artistOf(b)) ||

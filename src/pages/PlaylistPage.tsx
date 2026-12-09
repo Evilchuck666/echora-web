@@ -15,7 +15,7 @@ import { CSS } from '@dnd-kit/utilities'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { ActionsMenu } from '../components/ActionsMenu'
-import { Cover } from '../components/Cover'
+import { CoverMosaic } from '../components/CoverMosaic'
 import { Dialog } from '../components/Dialog'
 import { InfiniteScrollTrigger } from '../components/InfiniteScrollTrigger'
 import { PlaylistNameDialog } from '../components/PlaylistDialogs'
@@ -96,7 +96,7 @@ function PlaylistView({ playlist }: { playlist: Playlist }) {
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-6">
       <header className="mb-8 flex flex-col gap-6 sm:flex-row sm:items-end">
-        <PlaylistCover covers={playlist.covers ?? []} className="w-48 shrink-0 shadow-lg sm:w-56" />
+        <CoverMosaic covers={playlist.covers ?? []} className="w-48 shrink-0 shadow-lg sm:w-56" />
         <div className="min-w-0">
           <p className="text-xs font-medium tracking-wider text-neutral-400 uppercase">Playlist</p>
           <h1 className="mt-1 text-3xl font-semibold tracking-tight break-words sm:text-4xl">{playlist.name}</h1>
@@ -151,20 +151,6 @@ function PlaylistView({ playlist }: { playlist: Playlist }) {
       )}
       {deleting && <DeleteDialog playlist={playlist} onClose={() => setDeleting(false)} />}
     </main>
-  )
-}
-
-/** Up to four album covers in a square, or the one there is, or a placeholder. */
-function PlaylistCover({ covers, className }: { covers: string[]; className: string }) {
-  if (covers.length < 4) {
-    return <Cover url={covers[0] ?? null} alt="" className={`rounded-lg ${className}`} />
-  }
-  return (
-    <div aria-hidden="true" className={`grid aspect-square grid-cols-2 overflow-hidden rounded-lg ${className}`}>
-      {covers.slice(0, 4).map((url) => (
-        <Cover key={url} url={url} alt="" className="w-full" />
-      ))}
-    </div>
   )
 }
 

@@ -13,6 +13,8 @@ export interface PlayerTrack {
   opusStreamUrl?: string | null
   /** "flac" or "mp3": which tracks have an Opus version, also once the stream URLs are gone (saved-queue.ts). */
   format?: string
+  /** Its genre tag, linking to the genre in Now playing. */
+  genre?: string | null
   /** Whether GET /api/tracks/{id} has lyrics for it (the lyrics panel). */
   hasLyrics?: boolean
   /** The file's ReplayGain tags, when it has any (volume leveling, see replaygain.ts). */

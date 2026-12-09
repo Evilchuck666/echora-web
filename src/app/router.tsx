@@ -7,6 +7,8 @@ import { AlbumsPage } from '../pages/AlbumsPage'
 import { ArtistPage } from '../pages/ArtistPage'
 import { ArtistsPage } from '../pages/ArtistsPage'
 import { FavoritesPage, FavoritesRedirect } from '../pages/FavoritesPage'
+import { GenrePage } from '../pages/GenrePage'
+import { GenresPage } from '../pages/GenresPage'
 import { LoginPage } from '../pages/LoginPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { PlaylistPage } from '../pages/PlaylistPage'
@@ -64,6 +66,9 @@ export const router = createBrowserRouter([
           { path: '/artists/:id', element: <ArtistPage /> },
           { path: '/albums', element: <AlbumsPage /> },
           { path: '/albums/:id', element: <AlbumPage /> },
+          { path: '/genres', element: <GenresPage /> },
+          // The rest of the path: a genre named "Rock/Pop" works with its slash encoded or not.
+          { path: '/genres/*', element: <GenrePage /> },
           { path: '/tracks', element: <TracksPage /> },
           { path: '/search', element: <SearchPage /> },
           { path: '/favorites', element: <FavoritesRedirect /> },

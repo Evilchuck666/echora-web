@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useToast } from '../components/toast'
 import { json, routes } from '../test/http'
 import { playQueue, stop, toggleShuffle } from './engine'
-import { LIBRARY, playLibrary } from './library'
+import { genreOrigin, LIBRARY, playGenre, playLibrary } from './library'
 import { selectCurrentTrack, usePlayer } from './store'
 
 /**
@@ -97,5 +97,40 @@ describe('playing the whole library', () => {
 
     expect(usePlayer.getState().index).toBe(-1)
     expect(useToast.getState().message).toBe("Couldn't load the whole library.")
+  })
+})
+
+describe('playing a genre', () => {
+  it('asks every page with the genre, and queues them all, from its first track', async () => {
+    const asked: string[] = []
+    routes({
+      'GET /api/tracks': (request) => {
+        const url = new URL(request.url)
+        const page = Number(url.searchParams.get('page'))
+        asked.push(`${url.searchParams.get('genre')} ${page}`)
+        const link = (p: number) => `/api/tracks?genre=Power+Metal&page=${p}`
+        return json({
+          member: [{ id: `p${page}`, title: `p${page}`, streamUrl: `https://localhost/s/p${page}` }],
+          totalItems: 2,
+          view: { first: link(1), last: link(2), ...(page < 2 ? { next: link(2) } : {}) },
+        })
+      },
+    })
+
+    await playGenre('Power Metal')
+
+    expect(asked).toEqual(['Power Metal 1', 'Power Metal 2'])
+    expect(queueIds()).toEqual(['p1', 'p2'])
+    expect(usePlayer.getState()).toMatchObject({ index: 0, origin: genreOrigin('Power Metal') })
+    expect(genreOrigin('Power Metal')).toBe('genre:Power Metal')
+  })
+
+  it('says so when the genre has no tracks (any more)', async () => {
+    routes({ 'GET /api/tracks': () => json({ member: [], totalItems: 0 }) })
+
+    await playGenre('Polka')
+
+    expect(usePlayer.getState().index).toBe(-1)
+    expect(useToast.getState().message).toBe('No tracks of Polka.')
   })
 })

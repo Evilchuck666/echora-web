@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Cover } from '../components/Cover'
 import { useRenewingCover } from '../library/covers'
+import { genrePath } from '../library/queries'
 import { FavoriteButton } from '../components/FavoriteButton'
 import { next, previous, togglePlay } from './engine'
 import { CloseIcon, NextIcon, PauseIcon, PlayIcon, PreviousIcon } from './icons'
@@ -124,6 +125,14 @@ function NowPlayingView() {
                     <span className="text-neutral-500"> · </span>
                     <Link to={`/albums/${track.album.id}`} className="hover:underline">
                       {track.album.title}
+                    </Link>
+                  </>
+                )}
+                {track.genre && (
+                  <>
+                    <span className="text-neutral-500"> · </span>
+                    <Link to={genrePath(track.genre)} className="hover:underline">
+                      {track.genre}
                     </Link>
                   </>
                 )}

@@ -37,6 +37,21 @@ test('browse to an album and play it', async ({ page }) => {
   await player.getByRole('button', { name: 'Pause' }).click()
 })
 
+test('a genre of the library shows its artists and albums', async ({ page }) => {
+  await signIn(page)
+  await page.getByRole('navigation', { name: 'Library' }).getByRole('link', { name: 'Genres' }).click()
+  const genres = page.getByRole('main').getByRole('list', { name: 'Genres' }).getByRole('link')
+  // A library without genre tags has none: nothing to open then.
+  await expect(genres.first().or(page.getByText('No genres:'))).toBeVisible()
+  test.skip((await genres.count()) === 0, 'The library has no genre tags')
+
+  const name = (await genres.first().locator('p[title]').getAttribute('title')) ?? ''
+  await genres.first().click()
+  await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible()
+  await expect(page.getByRole('list', { name: `Artists of ${name}` }).getByRole('listitem').first()).toBeVisible()
+  await expect(page.getByRole('list', { name: `Albums of ${name}` }).getByRole('listitem').first()).toBeVisible()
+})
+
 test('the search finds an artist by its name', async ({ page }) => {
   await signIn(page)
   await page.goto('/artists')

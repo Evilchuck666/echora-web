@@ -1,5 +1,7 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { api, unwrap } from '../api/client'
+import { queryClient } from '../app/query-client'
+import type { Genre } from './types'
 
 // Collections come 30 items per page; `view.next` links to the next one and is absent on the last page.
 
@@ -35,6 +37,49 @@ export function useArtistAlbums(artistId: string) {
     queryKey: ['albums', { artist: artistId }],
     queryFn: ({ pageParam }) =>
       unwrap(api.GET('/api/albums', { params: { query: { page: pageParam, artist: artistIri(artistId) } } })),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => nextPage(lastPage.view),
+  })
+}
+
+/**
+ * The page of a genre in the app. The name is encoded as one segment, so a "Rock/Pop" keeps its slash (as %2F);
+ * the route takes the rest of the path anyway (`/genres/*`).
+ */
+export const genrePath = (name: string) => `/genres/${encodeURIComponent(name)}`
+
+/** Every genre of the library, by name, at once (not paginated), with its counts and a few covers (the API's 0024). */
+export function useGenres() {
+  return useQuery({
+    queryKey: ['genres'],
+    queryFn: () => unwrap(api.GET('/api/genres')),
+  })
+}
+
+/** A genre (404 when no track has it), shown at once from the list of genres when it was read. */
+export function useGenre(name: string) {
+  return useQuery({
+    queryKey: ['genre', name],
+    queryFn: () => unwrap(api.GET('/api/genres/{name}', { params: { path: { name } } })),
+    placeholderData: () => queryClient.getQueryData<{ member: Genre[] }>(['genres'])?.member.find((genre) => genre.name === name),
+  })
+}
+
+/** The artists with albums of a genre (their own albums), by name. */
+export function useGenreArtists(genre: string) {
+  return useInfiniteQuery({
+    queryKey: ['artists', { genre }],
+    queryFn: ({ pageParam }) => unwrap(api.GET('/api/artists', { params: { query: { page: pageParam, genre } } })),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => nextPage(lastPage.view),
+  })
+}
+
+/** The albums with tracks of a genre, in the order of the library. */
+export function useGenreAlbums(genre: string) {
+  return useInfiniteQuery({
+    queryKey: ['albums', { genre }],
+    queryFn: ({ pageParam }) => unwrap(api.GET('/api/albums', { params: { query: { page: pageParam, genre } } })),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => nextPage(lastPage.view),
   })
@@ -99,7 +144,7 @@ export function pageNumber(link?: string | null): number | undefined {
   return Number.isInteger(page) && page > 0 ? page : undefined
 }
 
-type TrackFilter = { album: string } | { albumArtist: string } | Record<string, never>
+export type TrackFilter = { album: string } | { albumArtist: string } | { genre: string } | Record<string, never>
 
 /** One page of tracks, in the order of the library (album artist, album, disc and track number); none filtered. */
 export function fetchTracksPage(page: number, filter: TrackFilter = {}) {

@@ -8,7 +8,7 @@ import { QueryError } from '../components/QueryError'
 import { Spinner } from '../components/Spinner'
 import { ON_HOVER } from '../components/TrackItem'
 import { formatDuration, plural } from '../library/format'
-import { useAlbum, useAlbumTracks } from '../library/queries'
+import { genrePath, useAlbum, useAlbumTracks } from '../library/queries'
 import type { Album, Track } from '../library/types'
 import { playQueue, togglePlay } from '../player/engine'
 import { NowPlayingIcon, PauseIcon, PlayIcon } from '../player/icons'
@@ -92,7 +92,7 @@ export function AlbumPage() {
                 {artist.name}
               </Link>
             )}
-            <AlbumFacts album={album.data} trackCount={total} tracks={tracks.hasNextPage ? undefined : members} />
+            <AlbumFacts album={album.data} trackCount={total} loaded={members} tracks={tracks.hasNextPage ? undefined : members} />
           </p>
           <div className="mt-5 flex items-center gap-2">
             <button
@@ -134,19 +134,35 @@ export function AlbumPage() {
   )
 }
 
-/** " · 1983 · 9 tracks · 41:52": the total length only once every track is loaded. */
-function AlbumFacts({ album, trackCount, tracks }: { album: Album; trackCount?: number; tracks?: Track[] }) {
+/**
+ * " · 1983 · Heavy Metal · 9 tracks · 41:52": the genres of the tracks loaded (usually one), each a link to it, and
+ * the total length only once every track is loaded.
+ */
+function AlbumFacts({ album, trackCount, loaded, tracks }: { album: Album; trackCount?: number; loaded: Track[]; tracks?: Track[] }) {
   const facts: string[] = []
-  if (album.year) {
-    facts.push(String(album.year))
-  }
   if (trackCount !== undefined) {
     facts.push(plural(trackCount, 'track'))
   }
   if (tracks && tracks.length > 0 && tracks.every((track) => typeof track.durationMs === 'number')) {
     facts.push(formatDuration(tracks.reduce((sum, track) => sum + (track.durationMs ?? 0), 0)))
   }
-  return facts.map((fact) => <span key={fact} className="text-neutral-400">{` · ${fact}`}</span>)
+  const genres = [...new Set(loaded.flatMap((track) => (track.genre ? [track.genre] : [])))]
+  return (
+    <>
+      {album.year ? <span className="text-neutral-400">{` · ${album.year}`}</span> : null}
+      {genres.map((genre) => (
+        <span key={genre} className="text-neutral-400">
+          {' · '}
+          <Link to={genrePath(genre)} className="hover:text-white hover:underline">
+            {genre}
+          </Link>
+        </span>
+      ))}
+      {facts.map((fact) => (
+        <span key={fact} className="text-neutral-400">{` · ${fact}`}</span>
+      ))}
+    </>
+  )
 }
 
 interface TrackListProps {
