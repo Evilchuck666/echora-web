@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { ExternalLink } from '../components/Link'
 import { QueryError } from '../components/QueryError'
 import { Spinner } from '../components/Spinner'
 import { useLyrics, type SyncedLine } from '../library/queries'
@@ -49,9 +50,9 @@ export function LyricsText({ track, follow = false }: LyricsTextProps) {
       {lyrics.data.source === 'lrclib' && (
         <p className="mt-6 text-xs text-neutral-500">
           Lyrics from{' '}
-          <a href="https://lrclib.net" target="_blank" rel="noreferrer" className="underline hover:text-neutral-300">
+          <ExternalLink href="https://lrclib.net" className="underline hover:text-neutral-300">
             LRCLIB
-          </a>
+          </ExternalLink>
         </p>
       )}
     </>

@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link } from './Link'
 import { plural } from '../library/format'
 import { albumIri, fetchAllTracks, genrePath } from '../library/queries'
 import { QueueMenu } from '../player/QueueMenu'

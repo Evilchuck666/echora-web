@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link } from './Link'
 import { formatDuration } from '../library/format'
 import { playQueue, togglePlay } from '../player/engine'
 import { NowPlayingIcon, PauseIcon, PlayIcon } from '../player/icons'

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { NavLink } from 'react-router'
+import { NavLink } from './Link'
 
 /** A row of tabs that are links (each one a URL), the current one filled. */
 export function Tabs({ label, children }: { label: string; children: ReactNode }) {

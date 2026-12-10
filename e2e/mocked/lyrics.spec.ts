@@ -67,7 +67,7 @@ test('synchronized lyrics show the line being sung, and a line clicked plays fro
 
   await expect(lines.getByRole('button', { name: 'Under My Wheels, the first line' })).toHaveAttribute('aria-current', 'true')
   await expect(lines.getByRole('button', { name: 'The chorus' })).not.toHaveAttribute('aria-current', 'true')
-  await expect(panel.getByRole('link', { name: 'LRCLIB' })).toHaveAttribute('href', 'https://lrclib.net')
+  await expect(panel.getByRole('link', { name: 'LRCLIB' })).toBeVisible()
 
   await lines.getByRole('button', { name: 'The chorus' }).click()
   await expect(lines.getByRole('button', { name: 'The chorus' })).toHaveAttribute('aria-current', 'true')
@@ -75,14 +75,19 @@ test('synchronized lyrics show the line being sung, and a line clicked plays fro
   await expect(lines.getByRole('button', { name: 'Under My Wheels, the first line' })).not.toHaveAttribute('aria-current', 'true')
 })
 
-test('lyrics read without playing the track are its words, credited to LRCLIB', async ({ page }) => {
+test('lyrics read without playing the track are its words, credited to LRCLIB', async ({ page, context }) => {
+  // LRCLIB's site, served here: no request leaves the tests.
+  await context.route('https://lrclib.net/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>LRCLIB</title>' }))
   await openAlbum(page, 'Killer')
   await page.getByRole('button', { name: 'Show the lyrics of Halo of Flies' }).click()
 
   const dialog = page.getByRole('dialog', { name: 'Lyrics of “Halo of Flies”' })
   await expect(dialog).toContainText('Halo of Flies, the first line')
   await expect(dialog.getByRole('list', { name: 'Synchronized lyrics' })).toHaveCount(0)
-  await expect(dialog.getByRole('link', { name: 'LRCLIB' })).toBeVisible()
+
+  // The credit opens LRCLIB in a new tab.
+  const [site] = await Promise.all([context.waitForEvent('page'), dialog.getByRole('link', { name: 'LRCLIB' }).click()])
+  await expect(site).toHaveURL('https://lrclib.net/')
 })
 
 test('an instrumental says so in the lyrics panel', async ({ page }) => {

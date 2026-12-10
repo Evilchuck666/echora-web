@@ -13,12 +13,13 @@ import {
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { useState, type ReactNode } from 'react'
-import { NavLink, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { createPlaylist, movePlaylist, usePlaylists } from '../library/playlists'
 import type { Playlist } from '../library/types'
 import { AlbumsIcon, ArtistsIcon, RecentIcon, DragHandleIcon, GenresIcon, HeartIcon, HistoryIcon, PlaylistIcon, PlusIcon, TracksIcon } from '../player/icons'
 import { showToast } from './toast'
 import { InfiniteScrollTrigger } from './InfiniteScrollTrigger'
+import { NavLink } from './Link'
 import { PlaylistNameDialog } from './PlaylistDialogs'
 
 const LINK =
