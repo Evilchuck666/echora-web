@@ -293,6 +293,8 @@ export class MockApi {
       streamUrl: this.signed(`/api/tracks/${track.id}/stream`),
       opusStreamUrl: flac ? this.signed(`/api/tracks/${track.id}/stream/opus`) : null,
       hasLyrics: track.hasLyrics,
+      // As LRCLIB knows it (the API's 0025).
+      instrumental: track.title === 'Love Child',
       favorite: this.favorites.track.includes(track.id),
       // Killer's files have ReplayGain tags (track and album), the rest none.
       ...(album.title === 'Killer' ? { replayGain: { trackGain: -6 - track.trackNumber, trackPeak: 0.98, albumGain: -4, albumPeak: 0.99 } } : {}),
@@ -325,6 +327,22 @@ export class MockApi {
       durationMs: tracks.length * TRACK_SECONDS * 1000,
       covers: albums.filter((a) => a.cover).slice(0, 4).map((a) => this.signedCover(`/api/albums/${a.id}/cover`)),
     }
+  }
+
+  /**
+   * The lyrics of a single track (the API leaves out the fields without a value). Killer's were found on LRCLIB,
+   * with their timing (within the track's 12 seconds, a pause included); the others come from the tags, words only.
+   */
+  private lyricsJson(track: MockTrack) {
+    if (!track.hasLyrics) {
+      return {}
+    }
+    const lines: [number, string][] = [[0.5, `${track.title}, the first line`], [3, 'The second line'], [5.5, ''], [7, 'The chorus']]
+    const lyrics = `${track.title}, the first line\nThe second line\n\nThe chorus`
+    const album = this.albums.find((a) => a.id === track.albumId)!
+    return album.title === 'Killer'
+      ? { lyrics, syncedLyrics: lines.map(([time, text]) => ({ time, text })), lyricsSource: 'lrclib' }
+      : { lyrics, lyricsSource: 'tags' }
   }
 
   /** The genres, as GET /api/genres: by name, with counts and covers from several artists (the API's 0024). */
@@ -702,7 +720,7 @@ export class MockApi {
     }
     if ((match = /^\/api\/tracks\/([^/]+)$/.exec(path))) {
       const track = this.tracks.find((t) => t.id === match![1])
-      return track ? reply(200, { ...this.trackJson(track), lyrics: track.hasLyrics ? `${track.title}, the first line\nThe second line\n\nThe chorus` : null }) : notFound()
+      return track ? reply(200, { ...this.trackJson(track), ...this.lyricsJson(track) }) : notFound()
     }
     if (path === '/api/search') {
       return reply(200, this.search(url.searchParams.get('q') ?? '', Number(url.searchParams.get('limit') ?? 10)))
@@ -993,7 +1011,7 @@ export class MockApi {
     if (scan.step === 1) {
       scan.status = 'running'
       scan.startedAt = new Date().toISOString()
-    } else if (scan.step >= 5) {
+    } else if (scan.step >= 6) {
       scan.status = 'finished'
       scan.finishedAt = new Date().toISOString()
       if (!this.artists.some((artist) => artist.name === 'Saxon')) {
@@ -1004,7 +1022,7 @@ export class MockApi {
   }
 
   private scanJson(scan: MockScan) {
-    const phases = [null, ['listing', 0, 0], ['files', 2, 5], ['covers', 1, 4], ['artist_images', 3, 4]] as const
+    const phases = [null, ['listing', 0, 0], ['files', 2, 5], ['covers', 1, 4], ['artist_images', 3, 4], ['lyrics', 2, 3]] as const
     const progress = scan.status === 'running' ? phases[scan.step] : null
     const finished = scan.status === 'finished'
     return {
@@ -1030,6 +1048,9 @@ export class MockApi {
       artistImagesUpdated: finished ? 0 : null,
       artistImagesDownloaded: finished ? 0 : null,
       theAudioDbFailure: null,
+      lyricsDownloaded: finished ? 2 : null,
+      lyricsNotFound: finished ? 1 : null,
+      lrclibFailure: null,
       error: scan.status === 'failed' ? 'The music folder is not mounted.' : null,
       full: scan.full,
       trigger: scan.trigger,

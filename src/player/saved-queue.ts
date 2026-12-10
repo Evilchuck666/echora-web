@@ -46,6 +46,7 @@ function slim(track: PlayerTrack): PlayerTrack {
     format: track.format,
     genre: track.genre,
     hasLyrics: track.hasLyrics,
+    instrumental: track.instrumental,
     replayGain: track.replayGain,
     favorite: track.favorite,
     artist: track.artist && { id: track.artist.id, name: track.artist.name },

@@ -1,7 +1,7 @@
 import { accountButton, expect, fillSignIn, test } from '../support/fixtures.ts'
 import { OTHER } from '../support/mock-api.ts'
 
-// The mock API moves a scan on each time the page reads it (every 2 seconds): queued, its four phases, finished.
+// The mock API moves a scan on each time the page reads it (every 2 seconds): queued, its five phases, finished.
 const SCAN_TIMEOUT = 20_000
 
 test('an administrator scans the library, follows it, reads the report, and the new music shows up', async ({ page, signIn, api }) => {
@@ -14,12 +14,15 @@ test('an administrator scans the library, follows it, reads the report, and the 
   await page.getByRole('button', { name: 'Scan now' }).click()
   const latest = page.getByRole('region', { name: 'Latest scan' })
   await expect(page.getByRole('button', { name: 'Scan now' })).toBeDisabled()
-  await expect(latest.getByRole('progressbar', { name: 'Reading the files (step 2 of 4)' })).toBeVisible({ timeout: SCAN_TIMEOUT })
+  await expect(latest.getByRole('progressbar', { name: 'Reading the files (step 2 of 5)' })).toBeVisible({ timeout: SCAN_TIMEOUT })
   await expect(latest).toContainText('2 of 5 files')
+  await expect(latest.getByRole('progressbar', { name: 'Looking up lyrics (step 5 of 5)' })).toBeVisible({ timeout: SCAN_TIMEOUT })
+  await expect(latest).toContainText('2 of 3 tracks')
 
   await expect(latest.getByRole('heading', { name: 'Scan finished' })).toBeVisible({ timeout: SCAN_TIMEOUT })
   await expect(latest.getByText('Added', { exact: true }).locator('..')).toContainText('1')
   await expect(latest).toContainText('Saxon/Broken/01 Noise.flac')
+  await expect(latest.getByText('Lyrics found', { exact: true }).locator('..')).toContainText('2')
   await expect(page.getByRole('button', { name: 'Scan now' })).toBeEnabled()
   await expect(page.getByRole('region', { name: 'Scans' })).toContainText('From the app')
   await expect(page.getByRole('region', { name: 'Scans' })).toContainText('1 added · 1 unreadable')

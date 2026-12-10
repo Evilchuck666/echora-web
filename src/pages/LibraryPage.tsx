@@ -14,9 +14,10 @@ const PHASES: Record<NonNullable<LibraryScan['phase']>, string> = {
   files: 'Reading the files',
   covers: 'Album covers',
   artist_images: 'Artist images',
+  lyrics: 'Looking up lyrics',
 }
 const PHASE_ORDER = Object.keys(PHASES)
-const PHASE_UNITS: Record<NonNullable<LibraryScan['phase']>, string> = { listing: 'file', files: 'file', covers: 'album', artist_images: 'artist' }
+const PHASE_UNITS: Record<NonNullable<LibraryScan['phase']>, string> = { listing: 'file', files: 'file', covers: 'album', artist_images: 'artist', lyrics: 'track' }
 
 const TRIGGERS: Record<NonNullable<LibraryScan['trigger']>, string> = { api: 'From the app', console: 'From the console', schedule: 'Nightly' }
 
@@ -120,7 +121,7 @@ function ScanDetails({ scan }: { scan: LibraryScan }) {
   )
 }
 
-/** Where a running scan is: its phase among the four, and how far into it. */
+/** Where a running scan is: its phase among the five, and how far into it. */
 function Progress({ scan }: { scan: LibraryScan }) {
   const phase = scan.phase ?? 'listing'
   const done = scan.phaseDone ?? 0
@@ -157,7 +158,7 @@ function Progress({ scan }: { scan: LibraryScan }) {
   )
 }
 
-/** What a finished scan changed, the files it couldn't read, and why artist images stopped, if they did. */
+/** What a finished scan changed, the files it couldn't read, and why artist images or lyrics stopped, if they did. */
 function Report({ scan }: { scan: LibraryScan }) {
   const counts: [string, number | null | undefined][] = [
     ['Added', scan.added],
@@ -168,6 +169,7 @@ function Report({ scan }: { scan: LibraryScan }) {
     ['Unreadable', scan.failed],
     ['Covers', (scan.coversUpdated ?? 0) + (scan.coversDownloaded ?? 0)],
     ['Artist images', (scan.artistImagesUpdated ?? 0) + (scan.artistImagesDownloaded ?? 0)],
+    ['Lyrics found', scan.lyricsDownloaded],
   ]
   const failures = Object.entries(scan.failures ?? {})
 
@@ -198,6 +200,9 @@ function Report({ scan }: { scan: LibraryScan }) {
         <p className="text-sm text-amber-300">
           Artist images and missing covers stopped: {scan.theAudioDbFailure}. The rest waits for the next scan.
         </p>
+      )}
+      {scan.lrclibFailure && (
+        <p className="text-sm text-amber-300">Looking up lyrics stopped: {scan.lrclibFailure} The rest waits for the next scan.</p>
       )}
     </>
   )

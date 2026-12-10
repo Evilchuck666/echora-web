@@ -190,8 +190,28 @@ export function useLyrics(trackId: string | undefined) {
   return useQuery({
     queryKey: ['track', trackId],
     queryFn: () => unwrap(api.GET('/api/tracks/{id}', { params: { path: { id: trackId! } } })),
-    select: (track) => track.lyrics ?? null,
+    select: selectLyrics,
     enabled: trackId !== undefined,
     staleTime: Infinity,
   })
+}
+
+/** A line of synchronized lyrics: its words (empty for a pause in the singing) and the second it starts at. */
+export interface SyncedLine {
+  time: number
+  text: string
+}
+
+export interface Lyrics {
+  /** The words, a line each. */
+  text: string
+  /** Each line with when it starts, in order, when the timing is known (from LRCLIB, or LRC in the tags). */
+  synced: SyncedLine[] | null
+  /** Where they come from: the file's tags, or LRCLIB (lrclib.net), which is credited. */
+  source: 'tags' | 'lrclib' | null
+}
+
+/** The lyrics of a track as GET /api/tracks/{id} gives them (fields without a value are left out), or null. */
+function selectLyrics(track: { lyrics?: string | null; syncedLyrics?: SyncedLine[] | null; lyricsSource?: 'tags' | 'lrclib' | null }): Lyrics | null {
+  return track.lyrics ? { text: track.lyrics, synced: track.syncedLyrics?.length ? track.syncedLyrics : null, source: track.lyricsSource ?? null } : null
 }

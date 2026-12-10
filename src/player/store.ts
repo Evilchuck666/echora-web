@@ -17,6 +17,8 @@ export interface PlayerTrack {
   genre?: string | null
   /** Whether GET /api/tracks/{id} has lyrics for it (the lyrics panel). */
   hasLyrics?: boolean
+  /** Known to be instrumental (from LRCLIB): the lyrics panel says so instead of "no lyrics". */
+  instrumental?: boolean
   /** The file's ReplayGain tags, when it has any (volume leveling, see replaygain.ts). */
   replayGain?: ReplayGain
   /** Whether it was one of the user's favorites when it was queued (the heart in the bar; changes win, see favorites.ts). */

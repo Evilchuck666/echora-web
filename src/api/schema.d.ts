@@ -1469,7 +1469,7 @@ export interface components {
              * @description While running: listing (finding the files), files (reading them), covers (albums), then artist_images (artists, 30 TheAudioDB lookups a minute at most). Null otherwise
              * @enum {string|null}
              */
-            readonly phase?: "listing" | "files" | "covers" | "artist_images" | null;
+            readonly phase?: "listing" | "files" | "covers" | "artist_images" | "lyrics" | null;
             /** @description While running: how many files, albums or artists of the phase are done (updated every second at most) */
             readonly phaseDone?: number | null;
             /** @description While running: how many files, albums or artists the phase has (0 while listing, as it is not known yet) */
@@ -1494,6 +1494,12 @@ export interface components {
             readonly artistImagesDownloaded?: number | null;
             /** @description Why TheAudioDB lookups stopped during the scan, if they did: the rest waits for the next scan */
             readonly theAudioDbFailure?: string | null;
+            /** @description Tracks whose lyrics were found on LRCLIB */
+            readonly lyricsDownloaded?: number | null;
+            /** @description Tracks LRCLIB had no lyrics for: they are asked again a month later */
+            readonly lyricsNotFound?: number | null;
+            /** @description Why LRCLIB lookups stopped during the scan, if they did: the rest waits for the next scan */
+            readonly lrclibFailure?: string | null;
             /** @description Why the scan failed */
             readonly error?: string | null;
             /** @description Whether every file was read again, even unchanged ones */
@@ -1537,7 +1543,7 @@ export interface components {
              * @description While running: listing (finding the files), files (reading them), covers (albums), then artist_images (artists, 30 TheAudioDB lookups a minute at most). Null otherwise
              * @enum {string|null}
              */
-            readonly phase?: "listing" | "files" | "covers" | "artist_images" | null;
+            readonly phase?: "listing" | "files" | "covers" | "artist_images" | "lyrics" | null;
             /** @description While running: how many files, albums or artists of the phase are done (updated every second at most) */
             readonly phaseDone?: number | null;
             /** @description While running: how many files, albums or artists the phase has (0 while listing, as it is not known yet) */
@@ -1562,6 +1568,12 @@ export interface components {
             readonly artistImagesDownloaded?: number | null;
             /** @description Why TheAudioDB lookups stopped during the scan, if they did: the rest waits for the next scan */
             readonly theAudioDbFailure?: string | null;
+            /** @description Tracks whose lyrics were found on LRCLIB */
+            readonly lyricsDownloaded?: number | null;
+            /** @description Tracks LRCLIB had no lyrics for: they are asked again a month later */
+            readonly lyricsNotFound?: number | null;
+            /** @description Why LRCLIB lookups stopped during the scan, if they did: the rest waits for the next scan */
+            readonly lrclibFailure?: string | null;
             /** @description Why the scan failed */
             readonly error?: string | null;
             /** @description Whether every file was read again, even unchanged ones */
@@ -1816,6 +1828,11 @@ export interface components {
             /** @description Length in milliseconds, when known. */
             readonly durationMs?: number | null;
             readonly genre?: string | null;
+            /**
+             * @description Whether the track is known to be instrumental (from LRCLIB): it has no lyrics
+             * @default false
+             */
+            readonly instrumental?: boolean;
             /** @description Container format: "flac" or "mp3". */
             readonly format?: string;
             readonly mimeType?: string;
@@ -1858,6 +1875,11 @@ export interface components {
             /** @description Length in milliseconds, when known. */
             readonly durationMs?: number | null;
             readonly genre?: string | null;
+            /**
+             * @description Whether the track is known to be instrumental (from LRCLIB): it has no lyrics
+             * @default false
+             */
+            readonly instrumental?: boolean;
             /** @description Container format: "flac" or "mp3". */
             readonly format?: string;
             readonly mimeType?: string;
@@ -1900,6 +1922,11 @@ export interface components {
             /** @description Length in milliseconds, when known. */
             readonly durationMs?: number | null;
             readonly genre?: string | null;
+            /**
+             * @description Whether the track is known to be instrumental (from LRCLIB): it has no lyrics
+             * @default false
+             */
+            readonly instrumental?: boolean;
             /** @description Container format: "flac" or "mp3". */
             readonly format?: string;
             readonly mimeType?: string;
@@ -1942,6 +1969,11 @@ export interface components {
             /** @description Length in milliseconds, when known. */
             readonly durationMs?: number | null;
             readonly genre?: string | null;
+            /**
+             * @description Whether the track is known to be instrumental (from LRCLIB): it has no lyrics
+             * @default false
+             */
+            readonly instrumental?: boolean;
             /** @description Container format: "flac" or "mp3". */
             readonly format?: string;
             readonly mimeType?: string;
@@ -1984,8 +2016,13 @@ export interface components {
             /** @description Length in milliseconds, when known. */
             readonly durationMs?: number | null;
             readonly genre?: string | null;
-            /** @description Unsynchronized lyrics from the tags, lines separated by \n. */
+            /** @description The lyrics, lines separated by \n: from the tags of the file, or else found on LRCLIB (see lyricsSource). Left out without any */
             readonly lyrics?: string | null;
+            /**
+             * @description Whether the track is known to be instrumental (from LRCLIB): it has no lyrics
+             * @default false
+             */
+            readonly instrumental?: boolean;
             /** @description Container format: "flac" or "mp3". */
             readonly format?: string;
             readonly mimeType?: string;
@@ -2010,6 +2047,13 @@ export interface components {
                 /** @example 0.999969 */
                 albumPeak?: number;
             };
+            syncedLyrics?: {
+                /** @example 36.73 */
+                time: number;
+                text: string;
+            }[] | null;
+            /** @enum {string|null} */
+            lyricsSource?: "tags" | "lrclib" | null;
             /** @description Whether GET /api/tracks/{id} returns lyrics for this track */
             readonly hasLyrics?: boolean;
         };
@@ -2028,6 +2072,11 @@ export interface components {
             /** @description Length in milliseconds, when known. */
             readonly durationMs?: number | null;
             readonly genre?: string | null;
+            /**
+             * @description Whether the track is known to be instrumental (from LRCLIB): it has no lyrics
+             * @default false
+             */
+            readonly instrumental?: boolean;
             /** @description Container format: "flac" or "mp3". */
             readonly format?: string;
             readonly mimeType?: string;
@@ -2070,6 +2119,11 @@ export interface components {
             /** @description Length in milliseconds, when known. */
             readonly durationMs?: number | null;
             readonly genre?: string | null;
+            /**
+             * @description Whether the track is known to be instrumental (from LRCLIB): it has no lyrics
+             * @default false
+             */
+            readonly instrumental?: boolean;
             /** @description Container format: "flac" or "mp3". */
             readonly format?: string;
             readonly mimeType?: string;
@@ -2112,6 +2166,11 @@ export interface components {
             /** @description Length in milliseconds, when known. */
             readonly durationMs?: number | null;
             readonly genre?: string | null;
+            /**
+             * @description Whether the track is known to be instrumental (from LRCLIB): it has no lyrics
+             * @default false
+             */
+            readonly instrumental?: boolean;
             /** @description Container format: "flac" or "mp3". */
             readonly format?: string;
             readonly mimeType?: string;
@@ -2154,6 +2213,11 @@ export interface components {
             /** @description Length in milliseconds, when known. */
             readonly durationMs?: number | null;
             readonly genre?: string | null;
+            /**
+             * @description Whether the track is known to be instrumental (from LRCLIB): it has no lyrics
+             * @default false
+             */
+            readonly instrumental?: boolean;
             /** @description Container format: "flac" or "mp3". */
             readonly format?: string;
             readonly mimeType?: string;
@@ -2196,8 +2260,13 @@ export interface components {
             /** @description Length in milliseconds, when known. */
             readonly durationMs?: number | null;
             readonly genre?: string | null;
-            /** @description Unsynchronized lyrics from the tags, lines separated by \n. */
+            /** @description The lyrics, lines separated by \n: from the tags of the file, or else found on LRCLIB (see lyricsSource). Left out without any */
             readonly lyrics?: string | null;
+            /**
+             * @description Whether the track is known to be instrumental (from LRCLIB): it has no lyrics
+             * @default false
+             */
+            readonly instrumental?: boolean;
             /** @description Container format: "flac" or "mp3". */
             readonly format?: string;
             readonly mimeType?: string;
@@ -2222,6 +2291,13 @@ export interface components {
                 /** @example 0.999969 */
                 albumPeak?: number;
             };
+            syncedLyrics?: {
+                /** @example 36.73 */
+                time: number;
+                text: string;
+            }[] | null;
+            /** @enum {string|null} */
+            lyricsSource?: "tags" | "lrclib" | null;
             /** @description Whether GET /api/tracks/{id} returns lyrics for this track */
             readonly hasLyrics?: boolean;
         };

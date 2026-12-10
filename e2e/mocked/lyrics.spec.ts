@@ -3,6 +3,7 @@ import { expect, test } from '../support/fixtures.ts'
 
 const player = (page: Page) => page.getByRole('region', { name: 'Player' })
 const nowPlaying = (page: Page) => player(page).getByRole('link').first()
+const position = (page: Page) => player(page).getByRole('slider', { name: 'Position in the track' })
 
 async function openAlbum(page: Page, title: string) {
   await page.getByRole('searchbox', { name: 'Search the library' }).fill(title)
@@ -52,4 +53,48 @@ test('"Show lyrics" in the menu of a track with lyrics, and the music plays on',
   await tracks.getByRole('button', { name: 'More options for Be My Lover' }).click()
   await expect(page.getByRole('menuitem', { name: 'Add to queue' })).toBeVisible()
   await expect(page.getByRole('menuitem', { name: 'Show lyrics' })).toHaveCount(0)
+})
+
+// Killer's lyrics come from LRCLIB with their timing (the mock API): within the 12 seconds of each track, "the first
+// line" at 0.5 s, "The second line" at 3 s, a pause at 5.5 s, "The chorus" at 7 s.
+
+test('synchronized lyrics show the line being sung, and a line clicked plays from there', async ({ page }) => {
+  await openAlbum(page, 'Killer')
+  await page.getByRole('main').getByRole('button', { name: 'Play', exact: true }).click()
+  await player(page).getByRole('button', { name: 'Lyrics' }).click()
+  const panel = page.getByRole('complementary', { name: 'Lyrics' })
+  const lines = panel.getByRole('list', { name: 'Synchronized lyrics' })
+
+  await expect(lines.getByRole('button', { name: 'Under My Wheels, the first line' })).toHaveAttribute('aria-current', 'true')
+  await expect(lines.getByRole('button', { name: 'The chorus' })).not.toHaveAttribute('aria-current', 'true')
+  await expect(panel.getByRole('link', { name: 'LRCLIB' })).toHaveAttribute('href', 'https://lrclib.net')
+
+  await lines.getByRole('button', { name: 'The chorus' }).click()
+  await expect(lines.getByRole('button', { name: 'The chorus' })).toHaveAttribute('aria-current', 'true')
+  expect(Number(await position(page).inputValue())).toBeGreaterThanOrEqual(7)
+  await expect(lines.getByRole('button', { name: 'Under My Wheels, the first line' })).not.toHaveAttribute('aria-current', 'true')
+})
+
+test('lyrics read without playing the track are its words, credited to LRCLIB', async ({ page }) => {
+  await openAlbum(page, 'Killer')
+  await page.getByRole('button', { name: 'Show the lyrics of Halo of Flies' }).click()
+
+  const dialog = page.getByRole('dialog', { name: 'Lyrics of “Halo of Flies”' })
+  await expect(dialog).toContainText('Halo of Flies, the first line')
+  await expect(dialog.getByRole('list', { name: 'Synchronized lyrics' })).toHaveCount(0)
+  await expect(dialog.getByRole('link', { name: 'LRCLIB' })).toBeVisible()
+})
+
+test('an instrumental says so in the lyrics panel', async ({ page }) => {
+  await openAlbum(page, 'Balls to the Wall')
+  await page.getByRole('button', { name: "Play Losing More Than You've Ever Had" }).click()
+  await player(page).getByRole('button', { name: 'Lyrics' }).click()
+  const panel = page.getByRole('complementary', { name: 'Lyrics' })
+  await expect(panel).toContainText("Losing More Than You've Ever Had, the first line")
+  // Lyrics from the tags: no credit.
+  await expect(panel.getByRole('link', { name: 'LRCLIB' })).toHaveCount(0)
+
+  await player(page).getByRole('button', { name: 'Next' }).click()
+  await expect(panel.getByRole('heading', { name: 'Love Child' })).toBeVisible()
+  await expect(panel).toContainText('Instrumental: this track has no lyrics.')
 })
